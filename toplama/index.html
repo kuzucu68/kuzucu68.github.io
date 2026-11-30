@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Toplama Listesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: paste box on top, then the pick list grouped by shelf (raf) in walking order */
+:root{
+  --bg:#f3f1f4; --card:#ffffff; --fg:#231c26; --muted:#6f6573; --line:#e2dde4;
+  --accent:#99224c; --accent-ink:#ffffff; --soft:#f6e6ee; --done:#1f7a4d; --warn:#b7791f;
+  --f-body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-code:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#17131a; --card:#221c26; --fg:#f2edf3; --muted:#a99fae; --line:#382f3d;
+  --accent:#e0679b; --accent-ink:#1a1016; --soft:#3a2230; --done:#5fd29a; --warn:#f2c46b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:.85rem;font-weight:600;color:var(--accent);text-decoration:none;background:var(--soft);padding:6px 10px;border-radius:10px}
+h1{font-size:1.25rem;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+textarea{width:100%;min-height:140px;font:500 1rem var(--f-code);padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:700 1rem var(--f-body);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem}
+.sum b{font-family:var(--f-code);font-size:1.2rem}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog div{height:100%;background:var(--done);width:0;transition:width .2s}
+.raf{display:grid;gap:8px}
+.raf h2{margin:6px 0 0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.item{display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer}
+.item input{width:26px;height:26px;accent-color:var(--done)}
+.item img,.item .noimg{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#fff}
+.item .noimg{display:grid;place-items:center;font-size:.7rem;color:var(--muted);background:var(--soft)}
+.item .loc{font-family:var(--f-code);font-weight:700;color:var(--accent);font-size:1.15rem}
+.item .nm{font-size:.95rem;overflow-wrap:anywhere}
+.item .cd{font-family:var(--f-code);font-size:.78rem;color:var(--muted)}
+.item .qty{font-family:var(--f-code);font-weight:700;font-size:1.4rem;background:var(--soft);color:var(--accent);border-radius:10px;padding:4px 10px;min-width:48px;text-align:center}
+.item.done{opacity:.5}
+.item.done .nm{text-decoration:line-through}
+.unk{border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.unk b{color:var(--warn)}
+.unk ul{margin:6px 0 0;padding-left:18px;font-family:var(--f-code);font-size:.85rem;overflow-wrap:anywhere}
+@media print{
+  body{background:#fff;color:#000}
+  .top,.panel.input,.row,.prog,.back{display:none!important}
+  .item{break-inside:avoid;border-color:#999}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top"><a class="back" href="../">← Uygulamalar</a><h1>Toplama Listesi</h1></div>
+
+  <section class="panel input">
+    <label for="src" class="hint">Günün siparişlerini buraya yapıştır. Her satırda ürün kodu ya da barkodu olsun. Adet için “2 adet”, “x2” veya “2x” yazabilirsin. Aynı kod birden fazla satırda geçerse adetler toplanır.</label>
+    <textarea id="src" spellcheck="false" placeholder="AE390705 x2&#10;ycsagac-102&#10;8685198003686 3 adet"></textarea>
+    <div class="row">
+      <button class="btn" id="make" type="button">Listeyi oluştur</button>
+      <button class="btn ghost" id="clear" type="button">Temizle</button>
+      <button class="btn ghost" id="print" type="button">Yazdır</button>
+    </div>
+  </section>
+
+  <section id="out" class="raf"></section>
+</div>
+
+<script src="../giris.js"></script>
+<script>
+function start(DATA){
+const tr=s=>s.toLocaleUpperCase("tr-TR");
+const norm=s=>tr(s).replace(/[\s\-_.]/g,"");
+const IMG="https://yapayciceksitesi.tsoftstatic.com/";
+const byCode=new Map(), byBc=new Map();
+const rows=DATA.map(r=>({code:r[0],name:r[1],bc:r[2],loc:r[4]||"",img:r[5]||""}));
+rows.forEach(r=>{byCode.set(norm(r.code),r); if(r.bc) byBc.set(r.bc,r);});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="toplama-v1";
+let picked=new Set();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s){$("src").value=s.src||""; picked=new Set(s.picked||[]);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({src:$("src").value,picked:[...picked]}))}catch(e){}}
+
+function find(tok){
+  const t=tok.replace(/^["'(]+|["'),:]+$/g,"");
+  if(!t) return null;
+  if(/^\d{8,14}$/.test(t) && byBc.has(t)) return byBc.get(t);
+  return byCode.get(norm(t))||null;
+}
+function qtyOf(line){
+  const m=line.match(/(?:^|\s)(\d{1,3})\s*(?:adet|ad\.?|x|×)(?=\s|$)/i)||line.match(/(?:^|\s)(?:x|×)\s*(\d{1,3})(?=\s|$)/i)||line.match(/adet\s*[:=]?\s*(\d{1,3})/i);
+  return m?Math.max(1,parseInt(m[1],10)):null;
+}
+function locKey(l){
+  const m=(l||"").split("·")[0].trim().match(/^(\d+)\s*([A-ZÇĞİÖŞÜ]*)\s*(\d*)/i);
+  if(!m) return [9999,"~",0];
+  return [parseInt(m[1],10),tr(m[2]||"~"),parseInt(m[3]||"0",10)];
+}
+function cmp(a,b){const x=locKey(a.loc),y=locKey(b.loc);for(let i=0;i<3;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return a.name.localeCompare(b.name,"tr");}
+
+function build(){
+  const lines=$("src").value.split(/\r?\n/);
+  const totals=new Map(), unknown=[];
+  for(const line of lines){
+    if(!line.trim()) continue;
+    const toks=line.split(/[\s,;|\t]+/).filter(Boolean);
+    const hits=[]; toks.forEach(t=>{const r=find(t); if(r && !hits.includes(r)) hits.push(r);});
+    if(!hits.length){ unknown.push(line.trim()); continue; }
+    const q=hits.length===1?(qtyOf(line)||1):1;
+    hits.forEach(r=>totals.set(r,(totals.get(r)||0)+q));
+  }
+  const items=[...totals.entries()].map(([r,q])=>({...r,q})).sort(cmp);
+  render(items,unknown);
+}
+function render(items,unknown){
+  const out=$("out");
+  if(!items.length && !unknown.length){ out.innerHTML=`<p class="hint">Liste boş. Sipariş satırlarını yapıştırıp “Listeyi oluştur”a bas.</p>`; return; }
+  const totalQ=items.reduce((a,b)=>a+b.q,0);
+  let h=`<div class="panel"><div class="sum"><span><b>${items.length}</b> çeşit</span><span><b>${totalQ}</b> adet</span><span id="doneTxt"></span></div><div class="prog"><div id="pg"></div></div></div>`;
+  let cur=null;
+  items.forEach(it=>{
+    const raf=it.loc?"Raf "+locKey(it.loc)[0]:"Yeri bilinmeyenler";
+    if(raf!==cur){ if(cur!==null) h+=`</div>`; h+=`<div class="raf"><h2>${esc(raf)}</h2>`; cur=raf; }
+    const id=norm(it.code), done=picked.has(id);
+    h+=`<label class="item${done?" done":""}" data-id="${esc(id)}">
+      <input type="checkbox" ${done?"checked":""} aria-label="Toplandı">
+      ${it.img?`<img src="${IMG+esc(it.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'foto yok'}))">`:`<span class="noimg">foto yok</span>`}
+      <span><span class="loc">${esc(it.loc||"—")}</span><br><span class="nm">${esc(it.name)}</span><br><span class="cd">${esc(it.code)}</span></span>
+      <span class="qty">${it.q}</span></label>`;
+  });
+  if(cur!==null) h+=`</div>`;
+  if(unknown.length) h+=`<div class="unk"><b>Tanınmayan ${unknown.length} satır</b> — kodu ürün listesinde bulunamadı:<ul>${unknown.slice(0,50).map(u=>`<li>${esc(u)}</li>`).join("")}</ul></div>`;
+  out.innerHTML=h;
+  out.querySelectorAll(".item input").forEach(cb=>cb.addEventListener("change",()=>{
+    const el=cb.closest(".item"), id=el.dataset.id;
+    if(cb.checked) picked.add(id); else picked.delete(id);
+    el.classList.toggle("done",cb.checked); save(); prog();
+  }));
+  prog();
+}
+function prog(){
+  const all=document.querySelectorAll(".item"), d=document.querySelectorAll(".item.done");
+  const pg=$("pg"); if(!pg) return;
+  pg.style.width=(all.length?d.length/all.length*100:0)+"%";
+  $("doneTxt").textContent=d.length===all.length&&all.length?"Hepsi toplandı ✓":`${d.length}/${all.length} toplandı`;
+}
+$("make").addEventListener("click",()=>{picked.clear();save();build();});
+$("clear").addEventListener("click",()=>{$("src").value="";picked.clear();save();render([],[]);$("src").focus();});
+$("print").addEventListener("click",()=>window.print());
+$("src").addEventListener("input",save);
+if($("src").value.trim()) build(); else render([],[]);
+}
+Giris.start({title:"Toplama Listesi",onData:start});
+</script>
+</body>
+</html>
