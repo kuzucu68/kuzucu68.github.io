@@ -27,6 +27,21 @@
 .tp-unk{border:1px dashed #b7791f;border-radius:12px;padding:10px 12px;font-size:.9rem}
 .tp-unk ul{margin:6px 0 0;padding-left:18px;font-family:var(--f-code);font-size:.85rem;overflow-wrap:anywhere}
 @media print{body{background:#fff;color:#000}header .field,header .hint,.tabs,.tp-in,.tp-row,.tp-prog,.back,.upd-btn,.logout{display:none!important}.tp-it{break-inside:avoid}}
+.tp-photo{display:grid;gap:6px}
+.tp-b.cam{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+.tp-ocr{border:2px solid var(--accent);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.tp-ocr h3{margin:0;font-size:1rem}
+.tp-ocr .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.tp-ocr .bar div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.tp-ocr .oi{display:grid;grid-template-columns:auto 48px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:.9rem}
+.tp-ocr .oi img,.tp-ocr .oi .ni{width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.tp-ocr .oi input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.tp-ocr .oi input[type=number]{width:64px;font:700 1rem var(--f-code);padding:6px;text-align:center;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+.tp-ocr .src{font-family:var(--f-code);font-size:.72rem;color:var(--muted);overflow-wrap:anywhere}
+.tp-ocr details{font-size:.8rem;color:var(--muted)}
+.tp-ocr pre{white-space:pre-wrap;font-size:.75rem;max-height:200px;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
 
 .logout{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:6px 10px;font:500 .8rem var(--f-body);cursor:pointer;z-index:20}
 </style></head><body>
@@ -80,14 +95,18 @@ main{display:grid;gap:14px}
 .thumbs a{flex:0 0 auto;font-size:.85rem;color:var(--accent);background:var(--soft);padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:600}
 .section-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 0}
 .alts{display:grid;gap:8px}
-.alt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit;cursor:pointer}
+.alt{display:grid;grid-template-columns:48px auto 1fr;gap:4px 12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit;cursor:pointer}
 .alt .c{font-family:var(--f-code);font-weight:700;font-size:.95rem;color:var(--accent)}
 .alt .n{min-width:0;font-size:.95rem}
 .loc{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
 .loc-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .loc-val{font-family:var(--f-code);font-weight:700;font-size:2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
 .loc.none .loc-val{font-family:var(--f-body);font-size:1rem;font-weight:500;color:var(--muted)}
-.alt .l{grid-column:1/-1;font-family:var(--f-code);font-size:.8rem;color:var(--muted)}
+.alt img,.alt .noim{grid-row:span 2;width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.addrow{display:flex;gap:8px}
+.addrow .addtp{flex:1}
+.addq{width:72px;font:700 1.1rem var(--f-code);text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.alt .l{grid-column:2/-1;font-family:var(--f-code);font-size:.8rem;color:var(--muted)}
 .pic{display:block;background:#fff}
 .pic img{display:block;width:100%;max-height:60vh;object-fit:contain;margin:0 auto}
 .back{flex:none;font-size:.85rem;font-weight:600;color:var(--accent);text-decoration:none;background:var(--soft);padding:6px 10px;border-radius:10px;align-self:center}
@@ -102,15 +121,21 @@ main{display:grid;gap:14px}
     <div class="brand"><a class="back" href="../">← Uygulamalar</a><h1>Paketçi Ürün Bulucu</h1><span class="count" id="count"></span></div>
     <div class="tabs" role="tablist"><button type="button" data-t="bul">Ürün Bul</button><button type="button" data-t="tp">Toplama Listesi</button></div>
     <div class="field">
-      <input id="q" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Etiketteki kodu yaz (örn. AE390705)" aria-label="Ürün kodu, barkod veya ürün adı">
+      <input id="q" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Kod, barkod veya ürün adı yaz" aria-label="Ürün kodu, barkod veya ürün adı">
       <button id="clear" type="button">Sil</button>
     </div>
-    <p class="hint">Ürün kodu, barkod ya da ürün adından bir parça yazabilirsin.</p>
+    <p class="hint">Ürün kodu, barkod ya da ürün adından birkaç kelime yazabilirsin (örn. “papatya bordo”).</p>
   </header>
   <main id="out"></main>
 <section class="tp" id="tp" hidden>
   <div class="tp-panel tp-in">
-    <label for="src" class="hint">Günün siparişlerini buraya yapıştır. Her satırda ürün kodu ya da barkodu olsun. Adet için “2 adet”, “x2” veya “2x” yazabilirsin. Aynı kod birden fazla satırda geçerse adetler toplanır.</label>
+    <div class="tp-photo">
+      <label class="tp-b cam" for="ocrFile">📷 Sipariş kağıdının fotoğrafını çek / yükle</label>
+      <input id="ocrFile" type="file" accept="image/*" capture="environment" multiple hidden>
+      <p class="hint" id="ocrMsg">Kağıdı düz bir yere koy, gölge düşürmeden ve yakından çek. Kodlar ve adetler otomatik okunur, eklemeden önce kontrol edersin.</p>
+    </div>
+    <div id="ocrRes" class="tp-ocr" hidden></div>
+    <label for="src" class="hint">Ya da siparişleri buraya yapıştır. Her satırda ürün kodu ya da barkodu olsun. Adet için “2 adet”, “x2” veya “2x” yazabilirsin. Aynı kod birden fazla satırda geçerse adetler toplanır.</label>
     <textarea id="src" spellcheck="false" placeholder="AE390705 x2&#10;ycsagac-102&#10;8685198003686 3 adet"></textarea>
     <div class="tp-row">
       <button class="tp-b" id="mk" type="button">Listeyi oluştur</button>
@@ -120,6 +145,7 @@ main{display:grid;gap:14px}
   </div>
   <div id="tpo" class="tp-raf"></div>
 </section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </div>
 
@@ -132,7 +158,8 @@ function start(DATA){
 const COLORS=["Kırmızı","Bordo","Pembe","Pudra","Lila","Mor","Beyaz","Krem","Sarı","Turuncu","Somon","Fuşya","Mavi","Turkuaz","Lacivert","Yeşil","Siyah","Gri","Gold","Altın","Gümüş","Kahverengi","Kahve","Bej","Ekru","Şampanya","Yavruağzı","Mürdüm","Hardal","Haki","Antrasit","Vizon","Leylak","Eflatun","Petrol","Mint","Renkli","Karışık","Natural","Doğal","Açık","Koyu"];
 const tr=s=>s.toLocaleUpperCase("tr-TR");
 const norm=s=>tr(s).replace(/[\s\-_.]/g,"");
-const rows=DATA.map(r=>({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1])}));
+const fold=s=>tr(s).replace(/[İI]/g,"I").replace(/Ş/g,"S").replace(/Ğ/g,"G").replace(/Ü/g,"U").replace(/Ö/g,"O").replace(/Ç/g,"C").replace(/Â/g,"A").replace(/[^A-Z0-9 ]+/g," ");
+const rows=DATA.map(r=>({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
 document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün";
 const q=document.getElementById("q"), out=document.getElementById("out");
 
@@ -161,7 +188,8 @@ function card(r){
       <h2 class="name">${esc(base)}${color?`<br><span class="color">${esc(color)}</span>`:""}</h2>
       <div class="meta"><span>Kod <b>${esc(r.code)}</b></span>${r.bc?`<span>Barkod <b>${esc(r.bc)}</b></span>`:""}</div>
       <div class="btns">
-        ${main?`<a class="btn ${r.img?"ghost":"primary"}" href="${main}" target="_blank" rel="noopener">${r.img?"Ürün sayfasını aç":"Fotoğrafı gör"}</a>`:`<p class="hint">Bu ürün sitede yayında değil, fotoğrafı açılamıyor.</p>`}
+        <div class="addrow"><button class="btn primary addtp" type="button" data-code="${esc(r.code)}">+ Toplama listesine ekle</button><input class="addq" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Adet"></div>
+        ${main?`<a class="btn ghost" href="${main}" target="_blank" rel="noopener">${r.img?"Ürün sayfasını aç":"Fotoğrafı gör"}</a>`:`<p class="hint">Bu ürün sitede yayında değil, fotoğrafı açılamıyor.</p>`}
         ${url&&search&&!r.img?`<a class="btn ghost" href="${search}" target="_blank" rel="noopener">Açılmazsa: sitede barkodla ara</a>`:""}
       </div>
     </div>
@@ -173,13 +201,14 @@ function search(v){
   if(!raw){ return showEmpty(); }
   const k=norm(raw), up=tr(raw);
   let exact=rows.filter(r=>r.k===k||r.bc===raw);
-  let partial=rows.filter(r=>!exact.includes(r)&&(r.k.includes(k)||(r.bc&&r.bc.includes(raw))||(raw.length>=3&&up.split(/\s+/).every(w=>r.kn.includes(w)))));
+  const words=fold(raw).split(/\s+/).filter(w=>w.length>=2);
+  let partial=rows.filter(r=>!exact.includes(r)&&((k.length>=2&&r.k.includes(k))||(r.bc&&raw.length>=4&&r.bc.includes(raw))||(words.length&&words.every(w=>r.kf.includes(w)))));
   if(!exact.length && partial.length===1){exact=partial;partial=[];}
   let h="";
   if(exact.length) h+=exact.map(card).join("");
   if(partial.length){
-    h+=`<p class="section-label">${exact.length?"Benzer kodlar":"Bunu mu arıyorsun?"} · ${partial.length}</p><div class="alts">`+
-      partial.slice(0,40).map(r=>`<button class="alt" type="button" data-code="${esc(r.code)}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span>${r.loc?`<span class="l">Yeri: ${esc(r.loc)}</span>`:""}</button>`).join("")+`</div>`;
+    h+=`<p class="section-label">${exact.length?"Benzer ürünler":"Bulunan ürünler"} · ${partial.length}${partial.length>60?" (ilk 60)":""}</p><div class="alts">`+
+      partial.slice(0,60).map(r=>`<button class="alt" type="button" data-code="${esc(r.code)}">${r.img?`<img src="${IMG+esc(r.img)}" alt="" loading="lazy">`:`<span class="noim"></span>`}<span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span>${r.loc?`<span class="l">Yeri: ${esc(r.loc)}</span>`:""}</button>`).join("")+`</div>`;
   }
   if(!h) h=`<div class="empty"><strong>“${esc(raw)}” bulunamadı</strong>Kodu etiketten tekrar kontrol et. Harf ve rakamları doğru yazdığından emin ol.</div>`;
   out.innerHTML=h;
@@ -238,6 +267,18 @@ function render(items,unknown){
   prog();
 }
 function prog(){ const all=document.querySelectorAll(".tp-it"), d=document.querySelectorAll(".tp-it.done"), g=$("tpg"); if(!g) return; g.style.width=(all.length?d.length/all.length*100:0)+"%"; $("tpd").textContent=d.length===all.length&&all.length?"Hepsi toplandı ✓":`${d.length}/${all.length} toplandı`; }
+
+/* listeye ekle: aynı kod varsa adedi artır */
+window.__tpAdd=function(code,qn){
+  const lines=$("src").value.split(/\r?\n/); const k=norm(code); let done=false;
+  for(let i=0;i<lines.length;i++){ const m=lines[i].match(/^\s*(\S+)\s+x(\d+)\s*$/i); if(m&&norm(m[1])===k){ lines[i]=code+" x"+(parseInt(m[2],10)+qn); done=true; break; } }
+  if(!done){ if(lines.length&&!lines[lines.length-1].trim()) lines.pop(); lines.push(code+" x"+qn); }
+  $("src").value=lines.join("\n"); save(); build();
+};
+document.getElementById("out").addEventListener("click",e=>{ const b=e.target.closest(".addtp"); if(!b) return;
+  const qi=b.parentElement.querySelector(".addq"); const qn=Math.max(1,parseInt(qi&&qi.value,10)||1);
+  window.__tpAdd(b.dataset.code,qn); if(window.__toast) window.__toast(`${b.dataset.code} × ${qn} toplama listesine eklendi`);
+  b.textContent="✓ Eklendi"; setTimeout(()=>{b.textContent="+ Toplama listesine ekle";},1500); });
 $("mk").addEventListener("click",()=>{picked.clear();save();build();});
 $("cl").addEventListener("click",()=>{$("src").value="";picked.clear();save();render([],[]);$("src").focus();});
 $("pr").addEventListener("click",()=>window.print());
@@ -251,6 +292,112 @@ function show(t){ tabs.forEach(b=>b.classList.toggle("on",b.dataset.t===t)); $("
 tabs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.t)));
 let first="bul"; try{first=localStorage.getItem("paketci-sekme")||"bul"}catch(e){} if(location.hash==="#toplama") first="tp";
 show(first);
+})();
+
+/* ---------- Sipariş kağıdı fotoğrafından okuma (OCR) ---------- */
+(function(){
+const $=id=>document.getElementById(id);
+const TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const TRM={"ı":"I","i":"I","İ":"I","ş":"S","Ş":"S","ğ":"G","Ğ":"G","ü":"U","Ü":"U","ö":"O","Ö":"O","ç":"C","Ç":"C"};
+const SH={O:"0",Q:"0",D:"0",I:"1",L:"1",Z:"2",S:"5",B:"8"};
+const okey=s=>String(s).replace(/[ıiİşŞğĞüÜöÖçÇ]/g,c=>TRM[c]).toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[OQDILZSB]/g,c=>SH[c]);
+let KEYS=null;
+function buildKeys(){ KEYS=new Map(); rows.forEach(r=>{ const k=okey(r.code); if(k.length>=4&&!KEYS.has(k)) KEYS.set(k,r); if(r.bc){const b=okey(r.bc); if(!KEYS.has(b)) KEYS.set(b,r);} }); }
+function lev(a,b,mx){ if(Math.abs(a.length-b.length)>mx) return mx+1; let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){ const cur=[i]; let m=i; for(let j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); if(cur[j]<m) m=cur[j]; } if(m>mx) return mx+1; prev=cur; }
+  return prev[b.length]; }
+function findIn(line){
+  const out=[]; const toks=line.match(/[A-Za-z0-9ıİşŞğĞüÜöÖçÇ\-_.]{4,}/g)||[];
+  for(const t of toks){ const k=okey(t); if(k.length<5) continue;
+    if(KEYS.has(k)){ out.push(KEYS.get(k)); continue; }
+    if(k.length>=8){ const mx=k.length<12?1:2; let hit=null, n=0; for(const [kk,r] of KEYS){ if(lev(k,kk,mx)<=mx){ if(!hit||hit!==r){ n++; hit=r; } if(n>1) break; } } if(n===1) out.push(hit); } }
+  return out;
+}
+function parse(text){
+  const lines=text.split(/\n/), items=[];
+  lines.forEach((l,i)=>{ findIn(l).forEach(r=>{ let q=null; for(const ll of lines.slice(i,i+3)){ const m=ll.match(/[Aa]det\w*\s*[:;.,]?\s*(\d{1,3})/); if(m){ q=parseInt(m[1],10); break; } } items.push([r,q]); }); });
+  return items;
+}
+let worker=null;
+async function getWorker(log){
+  if(worker) return worker;
+  if(!window.Tesseract){ log("Okuma motoru indiriliyor (ilk seferde biraz sürer)…",0); await new Promise((res,rej)=>{const s=document.createElement("script"); s.src=TESS; s.onload=res; s.onerror=()=>rej(new Error("Okuma motoru yüklenemedi. İnterneti kontrol et.")); document.head.appendChild(s);}); }
+  worker=await Tesseract.createWorker("eng",1);
+  await worker.setParameters({tessedit_pageseg_mode:"11"});
+  return worker;
+}
+async function loadImage(file){
+  try{ return await createImageBitmap(file,{imageOrientation:"from-image"}); }
+  catch(e){ return await new Promise((res,rej)=>{const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file);}); }
+}
+function prep(img,mode){
+  const W0=img.width,H0=img.height,s=2000/Math.max(W0,H0), w=Math.round(W0*s), h=Math.round(H0*s);
+  const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(img,0,0,w,h); const d=x.getImageData(0,0,w,h), p=d.data, n=w*h, g=new Uint8ClampedArray(n);
+  for(let i=0;i<n;i++) g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;
+  if(mode==="ac"){ const hist=new Uint32Array(256); g.forEach(v=>hist[v]++); let lo=0,hi=255,acc=0; const cut=n*0.02;
+    for(lo=0;lo<255&&(acc+=hist[lo])<cut;lo++); acc=0; for(hi=255;hi>0&&(acc+=hist[hi])<cut;hi--); const r=Math.max(1,hi-lo);
+    for(let i=0;i<n;i++){ const v=Math.max(0,Math.min(255,(g[i]-lo)*255/r)); p[i*4]=p[i*4+1]=p[i*4+2]=v; } }
+  else { const sm=document.createElement("canvas"); const sw=Math.max(1,Math.round(w/25)), shh=Math.max(1,Math.round(h/25)); sm.width=sw; sm.height=shh;
+    const gx=document.createElement("canvas"); gx.width=w; gx.height=h; const gc=gx.getContext("2d",{willReadFrequently:true}); const gi=gc.createImageData(w,h);
+    for(let i=0;i<n;i++){ gi.data[i*4]=gi.data[i*4+1]=gi.data[i*4+2]=g[i]; gi.data[i*4+3]=255; } gc.putImageData(gi,0,0);
+    const sx=sm.getContext("2d"); sx.imageSmoothingQuality="high"; sx.drawImage(gx,0,0,sw,shh); gc.imageSmoothingEnabled=true; gc.drawImage(sm,0,0,w,h);
+    const mean=gc.getImageData(0,0,w,h).data;
+    for(let i=0;i<n;i++){ const v=g[i]<mean[i*4]-12?0:255; p[i*4]=p[i*4+1]=p[i*4+2]=v; } }
+  x.putImageData(d,0,0); return c;
+}
+function rotate(c,deg){
+  if(!deg) return c; const r=deg*Math.PI/180, cs=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
+  const w=Math.round(c.width*cs+c.height*sn), h=Math.round(c.width*sn+c.height*cs);
+  const o=document.createElement("canvas"); o.width=w; o.height=h; const x=o.getContext("2d");
+  x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.translate(w/2,h/2); x.rotate(-r); x.drawImage(c,-c.width/2,-c.height/2); return o;
+}
+async function readFile(file,log,base,span){
+  const img=await loadImage(file); const w=await getWorker(log);
+  const res=new Map(); const ANG=[0,6,-6,12,-12,18,-18]; let step=0; const total=ANG.length*2;
+  for(const mode of ["ac","th"]){
+    const c=prep(img,mode); let idle=0;
+    for(const a of ANG){
+      step++; log(`Okunuyor… (${step}. deneme)`, base+span*step/total);
+      const {data}=await w.recognize(rotate(c,a)); let nw=false;
+      for(const [r,q] of parse(data.text)){ const k=r.code; if(!res.has(k)){ res.set(k,{r,q}); nw=true; } else if(res.get(k).q==null&&q) res.get(k).q=q; }
+      if(res.size){ idle=nw?0:idle+1; if(idle>=2) break; }
+    }
+    if(res.size) break;
+  }
+  // "AE390404" ve "AE390404-pembekrem" gibi: kısa olan uzunun başıysa kısayı at
+  const codes=[...res.keys()];
+  codes.forEach(a=>{ if(codes.some(b=>b!==a&&norm(b).startsWith(norm(a)))) res.delete(a); });
+  return [...res.values()];
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2500); }
+window.__toast=toast;
+$("ocrFile").addEventListener("change",async e=>{
+  const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
+  if(!KEYS) buildKeys();
+  const box=$("ocrRes"); box.hidden=false;
+  box.innerHTML=`<h3>Fotoğraf okunuyor</h3><p class="hint" id="ocrStat">Hazırlanıyor…</p><div class="bar"><div id="ocrBar"></div></div>`;
+  const log=(m,f)=>{ $("ocrStat").textContent=m; if(f!=null) $("ocrBar").style.width=Math.round(f*100)+"%"; };
+  const found=new Map(); const failed=[];
+  try{
+    for(let i=0;i<files.length;i++){
+      const items=await readFile(files[i],m=>log((files.length>1?`${i+1}/${files.length}. fotoğraf — `:"")+m),i/files.length,1/files.length);
+      if(!items.length) failed.push(i+1);
+      items.forEach(({r,q})=>{ const k=r.code; const prev=found.get(k); found.set(k,{r,q:(prev?prev.q:0)+(q||1),unsure:q==null||(prev&&prev.unsure)}); });
+    }
+  }catch(err){ box.innerHTML=`<p class="hint" style="color:#c0392b">${esc(err.message||String(err))}</p>`; return; }
+  const list=[...found.values()];
+  if(!list.length){ box.innerHTML=`<h3>Ürün kodu okunamadı</h3><p class="hint">Fotoğrafı daha yakından, kağıt düz ve ışık iyi olacak şekilde tekrar çek. Ya da kodu aşağıya elle yaz.</p>`; return; }
+  box.innerHTML=`<h3>Okunan ürünler — kontrol edip ekle</h3>
+    ${list.map((it,i)=>`<label class="oi"><input type="checkbox" checked data-i="${i}">${it.r.img?`<img src="${IMG+esc(it.r.img)}" alt="">`:`<span class="ni"></span>`}
+      <span><b>${esc(it.r.code)}</b><br>${esc(it.r.name)}${it.r.loc?`<br><span class="src">Yeri: ${esc(it.r.loc)}</span>`:""}${it.unsure?`<br><span class="src">Adet okunamadı, 1 varsayıldı</span>`:""}</span>
+      <input type="number" min="1" max="999" value="${it.q}" data-q="${i}" aria-label="Adet"></label>`).join("")}
+    ${failed.length?`<p class="hint">${failed.join(", ")}. fotoğrafta kod bulunamadı.</p>`:""}
+    <div class="tp-row"><button class="tp-b" type="button" id="ocrAdd">Toplama listesine ekle</button><button class="tp-b g" type="button" id="ocrCancel">Vazgeç</button></div>`;
+  $("ocrCancel").onclick=()=>{box.hidden=true;};
+  $("ocrAdd").onclick=()=>{ let n=0; list.forEach((it,i)=>{ const cb=box.querySelector(`[data-i="${i}"]`); if(cb.checked){ window.__tpAdd(it.r.code,parseInt(box.querySelector(`[data-q="${i}"]`).value,10)||1); n++; } });
+    box.hidden=true; toast(`${n} ürün toplama listesine eklendi`); };
+});
 })();
 
 /* ---------- Ürün listesini güncelleme ---------- */
@@ -367,7 +514,7 @@ $("u-go").addEventListener("click",async()=>{
     const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
     // bu oturumda hemen kullan
     DATA.length=0; next.forEach(r=>DATA.push(r));
-    rows.length=0; DATA.forEach(r=>rows.push({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1])}));
+    rows.length=0; DATA.forEach(r=>rows.push({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
     document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün"; if(window.__tpIndex) window.__tpIndex();
     res.innerHTML=`<p class="ok">Güncel liste hazır. Bu cihazda hemen kullanılıyor.</p>
       <ul><li>Toplam ürün: <b>${next.length}</b></li><li>Yeni eklenen: <b>${added}</b> (fotoğrafları ben sitenden ekleyene kadar “Fotoğrafı gör” düğmesiyle açılır)</li><li>Listeden çıkan: <b>${removed}</b></li>${locInfo}</ul>
