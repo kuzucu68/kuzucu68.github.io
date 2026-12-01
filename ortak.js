@@ -73,3 +73,77 @@ window.Oturum={
 /* "beni hatırla" kapalıysa tarayıcı kapanınca oturum düşsün */
 try{ if(ls.get("oturum-gecici") && !sessionStorage.getItem("oturum-acik")){ Oturum.logout(); } sessionStorage.setItem("oturum-acik","1"); }catch(e){}
 })();
+
+/* Ortak kayıt (senkron): admin verileri GitHub deposunun "veri" dalında, admin anahtarıyla şifreli durur.
+   Erişim anahtarı (GitHub token) da admin anahtarıyla şifrelenip aynı dalda saklanır; her admin cihazı onu kendisi açar. */
+(function(){
+const REPO="kuzucu68/kuzucu68.github.io", BR="veri", API="https://api.github.com/repos/"+REPO;
+const b64d=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const enc=new TextEncoder(), dec=new TextDecoder();
+function akRaw(){ try{ return localStorage.getItem("oturum-admin-v2"); }catch(e){ return null; } }
+async function ak(){ const r=akRaw(); if(!r) throw new Error("admin"); return crypto.subtle.importKey("raw",b64d(r),"AES-GCM",false,["encrypt","decrypt"]); }
+async function seal(obj){ const iv=crypto.getRandomValues(new Uint8Array(12)); const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await ak(),enc.encode(JSON.stringify(obj)))); return {i:b64e(iv),d:b64e(ct)}; }
+async function open(o){ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.i)},await ak(),b64d(o.d)); return JSON.parse(dec.decode(pt)); }
+const utf8b64=s=>b64e(enc.encode(s)), b64utf8=s=>dec.decode(b64d(s.replace(/\s/g,"")));
+let TOK=null;
+async function gh(path,opt,tok){
+  const h={"Accept":"application/vnd.github+json"}; if(tok) h.Authorization="Bearer "+tok;
+  if(opt&&opt.body) h["Content-Type"]="application/json";
+  const r=await fetch(API+path,Object.assign({cache:"no-store"},opt||{},{headers:h}));
+  return r;
+}
+async function token(){
+  if(TOK) return TOK;
+  const c=(()=>{try{return localStorage.getItem("senkron-tok")}catch(e){return null}})();
+  if(c){ try{ TOK=(await open(JSON.parse(c))).t; return TOK; }catch(e){} }
+  const r=await gh("/contents/sync.json?ref="+BR);
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error("GitHub'a ulaşılamadı ("+r.status+")");
+  const f=await r.json(); const o=JSON.parse(b64utf8(f.content));
+  TOK=(await open(o)).t; try{localStorage.setItem("senkron-tok",JSON.stringify(o))}catch(e){}
+  return TOK;
+}
+async function ensureBranch(tok){
+  const r=await gh("/git/ref/heads/"+BR,null,tok); if(r.ok) return;
+  const m=await gh("/git/ref/heads/main",null,tok); if(!m.ok) throw new Error("Depoya erişilemedi ("+m.status+")");
+  const sha=(await m.json()).object.sha;
+  const c=await gh("/git/refs",{method:"POST",body:JSON.stringify({ref:"refs/heads/"+BR,sha})},tok);
+  if(!c.ok&&c.status!==422) throw new Error("Veri dalı açılamadı ("+c.status+")");
+}
+function bad(r){ if(r.status===401){ TOK=null; try{localStorage.removeItem("senkron-tok")}catch(e){} throw new Error("Erişim anahtarı geçersiz ya da süresi dolmuş. Yeni anahtar oluşturup aşağıdan yeniden bağla."); } }
+async function getFile(path,tok){
+  const r=await gh("/contents/"+path+"?ref="+BR,null,tok);
+  if(r.status===404) return {data:null,sha:null};
+  bad(r); if(!r.ok) throw new Error("Okunamadı ("+r.status+")");
+  const f=await r.json(); return {data:await open(JSON.parse(b64utf8(f.content))),sha:f.sha};
+}
+async function putFile(path,obj,sha,msg,tok){
+  const body={message:msg||("güncelle "+path),branch:BR,content:utf8b64(JSON.stringify(await seal(obj)))}; if(sha) body.sha=sha;
+  const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(body)},tok);
+  bad(r); if(r.status===409||r.status===422) return {conflict:true};
+  if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")");
+  return {sha:(await r.json()).content.sha};
+}
+window.Senkron={
+  /* ilk kurulum: kullanıcının yapıştırdığı erişim anahtarını dener, şifreli olarak kaydeder */
+  async kur(tok){
+    tok=String(tok||"").trim(); if(!tok) throw new Error("Anahtar boş");
+    const r=await gh("",null,tok);
+    if(r.status===401) throw new Error("Anahtar geçersiz ya da süresi dolmuş.");
+    if(!r.ok) throw new Error("Depoya erişilemedi ("+r.status+"). Anahtarın bu depoya izni olduğundan emin ol.");
+    const j=await r.json(); if(j.permissions&&!j.permissions.push) throw new Error("Anahtarın yazma izni yok. “Contents: Read and write” seçilmeli.");
+    await ensureBranch(tok);
+    const o=await seal({t:tok});
+    const ex=await gh("/contents/sync.json?ref="+BR,null,tok); const sha=ex.ok?(await ex.json()).sha:undefined;
+    const p=await gh("/contents/sync.json",{method:"PUT",body:JSON.stringify(Object.assign({message:"senkron anahtari",branch:BR,content:utf8b64(JSON.stringify(o))},sha?{sha}:{}))},tok);
+    if(!p.ok) throw new Error("Anahtar kaydedilemedi ("+p.status+")");
+    TOK=tok; try{localStorage.setItem("senkron-tok",JSON.stringify(o))}catch(e){}
+    return true;
+  },
+  async hazirMi(){ if(!akRaw()) return false; try{ return !!(await token()); }catch(e){ return false; } },
+  async oku(path){ const t=await token(); if(!t) throw new Error("kurulmadı"); return getFile(path,t); },
+  async yaz(path,obj,sha,msg){ const t=await token(); if(!t) throw new Error("kurulmadı"); return putFile(path,obj,sha,msg,t); },
+  unut(){ TOK=null; try{localStorage.removeItem("senkron-tok")}catch(e){} }
+};
+})();
