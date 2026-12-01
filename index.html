@@ -69,6 +69,7 @@ button.sec{border:0;border-radius:12px;padding:14px;background:var(--soft);color
       <h2>Admin</h2>
       <a class="app adm" href="fiyat/" data-admin="fiyat"><span class="tag" id="t1">Admin şifresi</span><b>Pazaryeri Fiyat Hesaplayıcı</b>Maliyet ve hedef kârdan pazaryeri ve web sitesi fiyatını hesapla.</a>
       <a class="app adm" href="paketleme-kamera/" data-admin="paketleme-kamera"><span class="tag" id="t2">Admin şifresi</span><b>Paketleme Kamerası</b>Sipariş barkodunu okutunca paketlemeyi videoya kaydeder. Bilgisayarda Chrome veya Edge ile açın.</a>
+      <a class="app adm" href="personel/" data-admin="personel"><span class="tag">Admin şifresi</span><b>Personel Takibi</b>Günlük devam, 15 ve ay sonu maaş ödemeleri, avans ve prim.</a>
     </div>
   </section>
 </main>
@@ -93,7 +94,7 @@ function showMenu(){
   $("loginBox").hidden=true; $("menu").hidden=false;
   const a=Oturum.isAdmin();
   $("who").textContent=a?"Admin":"Yapay Çiçek";
-  ["t1","t2"].forEach(t=>$(t).hidden=a);
+  document.querySelectorAll(".tag").forEach(t=>t.hidden=a);
   const g=q.get("git"), ad=q.get("admin");
   if(g){ location.replace(g+"/"); return; }
   if(ad){ openAdmin(ad); }
