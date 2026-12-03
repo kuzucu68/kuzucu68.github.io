@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Kuzucu Uygulamalar</title>
+<title>YCS Panel</title>
+<meta name="application-name" content="YCS Panel"><meta name="apple-mobile-web-app-title" content="YCS Panel">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
@@ -50,7 +51,7 @@ button.sec{border:0;border-radius:12px;padding:14px;background:var(--soft);color
 <body>
 <main>
   <section class="card login" id="loginBox" hidden>
-    <h1>Kuzucu Uygulamalar</h1>
+    <h1>YCS Panel</h1>
     <form id="lf" class="grp" autocomplete="on">
       <label>Kullanıcı adı<input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Şifre<input id="lp" type="password" autocomplete="current-password" required></label>
@@ -61,7 +62,7 @@ button.sec{border:0;border-radius:12px;padding:14px;background:var(--soft);color
   </section>
 
   <section id="menu" hidden>
-    <div class="bar"><h1>Uygulamalar</h1><span><span class="who" id="who"></span> <button class="out" id="out" type="button">Çıkış</button></span></div>
+    <div class="bar"><h1>YAPAY ÇİÇEK SİTESİ UYGULAMALAR</h1><span><span class="who" id="who"></span> <button class="out" id="out" type="button">Çıkış</button></span></div>
     <div class="grp">
       <h2>Yapay Çiçek</h2>
       <a class="app" href="toplama/"><b>Paketçi Ürün Bulucu</b>Etiketteki kodla ürünün rafını, fotoğrafını ve rengini bul. İçinde toplama listesi de var.</a>
@@ -71,6 +72,7 @@ button.sec{border:0;border-radius:12px;padding:14px;background:var(--soft);color
       <a class="app adm" href="fiyat/" data-admin="fiyat"><span class="tag" id="t1">Admin şifresi</span><b>Pazaryeri Fiyat Hesaplayıcı</b>Maliyet ve hedef kârdan pazaryeri ve web sitesi fiyatını hesapla.</a>
       <a class="app adm" href="paketleme-kamera/" data-admin="paketleme-kamera"><span class="tag" id="t2">Admin şifresi</span><b>Paketleme Kamerası</b>Sipariş barkodunu okutunca paketlemeyi videoya kaydeder. Bilgisayarda Chrome veya Edge ile açın.</a>
       <a class="app adm" href="personel/" data-admin="personel"><span class="tag">Admin şifresi</span><b>Personel Takibi</b>Günlük devam, 15 ve ay sonu maaş ödemeleri, avans ve prim.</a>
+      <a class="app adm" href="kar/" data-admin="kar"><span class="tag">Admin şifresi</span><b>En Çok Satanlar · Kâr</b>Trendyol satış raporunu yükle; en çok satan ürünlerin kârını, marjını ve en fazla alış fiyatını gör.</a>
     </div>
   </section>
 </main>
