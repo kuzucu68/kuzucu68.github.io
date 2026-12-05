@@ -125,6 +125,39 @@ async function putFile(path,obj,sha,msg,tok){
   if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")");
   return {sha:(await r.json()).content.sha};
 }
+/* Paketçi gibi admin olmayan sayfalar için: veri anahtarıyla (DK) şifreli ortak kayıt.
+   Erişim anahtarı, bir admin cihazı açtığında DK ile de şifrelenip sync-dk.json olarak bırakılır. */
+function dkRaw(){ try{ return localStorage.getItem("oturum-veri-v2"); }catch(e){ return null; } }
+async function dk(){ const r=dkRaw(); if(!r) throw new Error("giris"); return crypto.subtle.importKey("raw",b64d(r),"AES-GCM",false,["encrypt","decrypt"]); }
+async function sealD(obj){ const iv=crypto.getRandomValues(new Uint8Array(12)); const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await dk(),enc.encode(JSON.stringify(obj)))); return {i:b64e(iv),d:b64e(ct)}; }
+async function openD(o){ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.i)},await dk(),b64d(o.d)); return JSON.parse(dec.decode(pt)); }
+let TOKD=null;
+async function tokenDK(){
+  if(TOKD) return TOKD;
+  const c=(()=>{try{return localStorage.getItem("senkron-tok-dk")}catch(e){return null}})();
+  if(c){ try{ TOKD=(await openD(JSON.parse(c))).t; return TOKD; }catch(e){} }
+  const r=await gh("/contents/sync-dk.json?ref="+BR);
+  if(r.ok){ const f=await r.json(); const o=JSON.parse(b64utf8(f.content)); TOKD=(await openD(o)).t; try{localStorage.setItem("senkron-tok-dk",JSON.stringify(o))}catch(e){} return TOKD; }
+  if(r.status!==404) throw new Error("GitHub'a ulaşılamadı ("+r.status+")");
+  if(!akRaw()||!dkRaw()) return null;            // henüz bir admin cihazı paylaşmamış
+  const t=await token(); if(!t) return null;
+  const o=await sealD({t});
+  const p=await gh("/contents/sync-dk.json",{method:"PUT",body:JSON.stringify({message:"paketci senkron",branch:BR,content:utf8b64(JSON.stringify(o))})},t);
+  if(!p.ok&&p.status!==422) throw new Error("Paylaşılamadı ("+p.status+")");
+  TOKD=t; try{localStorage.setItem("senkron-tok-dk",JSON.stringify(o))}catch(e){}
+  return TOKD;
+}
+function badD(r){ if(r.status===401){ TOKD=null; try{localStorage.removeItem("senkron-tok-dk")}catch(e){} throw new Error("Erişim anahtarı geçersiz; admin Personel Takibi'nden yeniden bağlamalı."); } }
+window.SenkronDK={
+  async hazirMi(){ if(!dkRaw()) return false; try{ return !!(await tokenDK()); }catch(e){ return false; } },
+  async oku(path){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı");
+    const r=await gh("/contents/"+path+"?ref="+BR,null,t); if(r.status===404) return {data:null,sha:null}; badD(r); if(!r.ok) throw new Error("Okunamadı ("+r.status+")");
+    const f=await r.json(); return {data:await openD(JSON.parse(b64utf8(f.content))),sha:f.sha}; },
+  async yaz(path,obj,sha,msg){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı");
+    const body={message:msg||("güncelle "+path),branch:BR,content:utf8b64(JSON.stringify(await sealD(obj)))}; if(sha) body.sha=sha;
+    const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(body)},t); badD(r); if(r.status===409||r.status===422) return {conflict:true};
+    if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")"); return {sha:(await r.json()).content.sha}; }
+};
 window.Senkron={
   /* ilk kurulum: kullanıcının yapıştırdığı erişim anahtarını dener, şifreli olarak kaydeder */
   async kur(tok){
@@ -139,6 +172,9 @@ window.Senkron={
     const p=await gh("/contents/sync.json",{method:"PUT",body:JSON.stringify(Object.assign({message:"senkron anahtari",branch:BR,content:utf8b64(JSON.stringify(o))},sha?{sha}:{}))},tok);
     if(!p.ok) throw new Error("Anahtar kaydedilemedi ("+p.status+")");
     TOK=tok; try{localStorage.setItem("senkron-tok",JSON.stringify(o))}catch(e){}
+    if(dkRaw()){ try{ const od=await sealD({t:tok}); const ex2=await gh("/contents/sync-dk.json?ref="+BR,null,tok); const sha2=ex2.ok?(await ex2.json()).sha:undefined;
+      await gh("/contents/sync-dk.json",{method:"PUT",body:JSON.stringify(Object.assign({message:"paketci senkron",branch:BR,content:utf8b64(JSON.stringify(od))},sha2?{sha:sha2}:{}))},tok);
+      TOKD=tok; try{localStorage.setItem("senkron-tok-dk",JSON.stringify(od))}catch(e){} }catch(e){} }
     return true;
   },
   async hazirMi(){ if(!akRaw()) return false; try{ return !!(await token()); }catch(e){ return false; } },
