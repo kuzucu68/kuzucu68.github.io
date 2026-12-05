@@ -102,6 +102,12 @@ main{display:grid;gap:14px}
 .loc{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
 .loc-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .loc-val{font-family:var(--f-code);font-weight:700;font-size:2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.locbtn{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:10px;padding:6px 12px;font:600 .9rem var(--f-body);cursor:pointer}
+.locform{display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center}
+.locform input{flex:1 1 140px;min-width:0;font:700 1.4rem var(--f-code);padding:8px 10px;border-radius:10px;border:2px solid var(--accent);background:var(--bg);color:var(--fg);text-transform:uppercase}
+.locform button{border:0;border-radius:10px;padding:10px 14px;font:600 .95rem var(--f-body);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.locform button.g{background:var(--line);color:var(--fg)}
+.locnote{width:100%;font-size:.78rem;color:var(--muted)}
 .loc.none .loc-val{font-family:var(--f-body);font-size:1rem;font-weight:500;color:var(--muted)}
 .alt img,.alt .noim{grid-row:span 2;width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .addrow{display:flex;gap:8px}
@@ -160,7 +166,25 @@ const COLORS=["Kırmızı","Bordo","Pembe","Pudra","Lila","Mor","Beyaz","Krem","
 const tr=s=>s.toLocaleUpperCase("tr-TR");
 const norm=s=>tr(s).replace(/[\s\-_.]/g,"");
 const fold=s=>tr(s).replace(/[İI]/g,"I").replace(/Ş/g,"S").replace(/Ğ/g,"G").replace(/Ü/g,"U").replace(/Ö/g,"O").replace(/Ç/g,"C").replace(/Â/g,"A").replace(/[^A-Z0-9 ]+/g," ");
-const rows=DATA.map(r=>({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
+const rows=DATA.map(r=>({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",loc0:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
+/* raf yerleri: elle girilenler ürün koduna göre saklanır ve tüm cihazlarda ortak (veri dalında data/yerler.json) */
+let YER={}; try{YER=JSON.parse(localStorage.getItem("yerler-v1")||"{}")||{}}catch(e){}
+const byCode=new Map(rows.map(r=>[r.code,r]));
+function applyYer(){ for(const c in YER){ const r=byCode.get(c); if(r&&YER[c]&&typeof YER[c].loc==="string") r.loc=YER[c].loc; } }
+applyYer();
+const saveYer=()=>{try{localStorage.setItem("yerler-v1",JSON.stringify(YER))}catch(e){}};
+function mergeY(dst,src){ let ch=false; for(const k in (src||{})){ const a=src[k]; if(!a||typeof a!=="object") continue; if(!dst[k]||(a.t||0)>(dst[k].t||0)){ dst[k]=a; ch=true; } } return ch; }
+const YerSync={on:false,busy:false,tm:null,msg:"",
+  async start(){ if(!window.SenkronDK) return; this.on=await SenkronDK.hazirMi(); if(!this.on){ this.msg="Sadece bu cihazda kayıtlı (ortak kayıt henüz açılmamış)."; return; } await this.pull(); setInterval(()=>{ if(!document.hidden) this.pull(); },60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) this.pull(); }); },
+  async pull(){ if(!this.on||this.busy) return; try{ const r=await SenkronDK.oku("data/yerler.json"); if(r.data&&mergeY(YER,r.data)){ saveYer(); applyYer(); const f=document.activeElement; if(!(f&&f.closest&&f.closest(".locform"))) search(q.value); } this.msg=""; }catch(e){ this.msg="Ortak kayda ulaşılamadı: "+(e.message||e); } },
+  later(){ if(!this.on) return; clearTimeout(this.tm); this.tm=setTimeout(()=>this.push(),600); },
+  async push(){ if(!this.on||this.busy) return; this.busy=true;
+    try{ for(let i=0;i<5;i++){ const r=await SenkronDK.oku("data/yerler.json"); const base=r.data||{}; mergeY(base,YER); const w=await SenkronDK.yaz("data/yerler.json",base,r.sha,"raf yeri"); if(w.conflict) continue; mergeY(YER,base); saveYer(); break; } this.msg=""; ytoast("✓ Yer kaydedildi, tüm cihazlarda görünür"); }
+    catch(e){ this.msg="Kaydedilemedi: "+(e.message||e); ytoast("⚠ Bu cihaza kaydedildi ama ortak kayda gönderilemedi"); setTimeout(()=>this.later(),15000); }
+    this.busy=false; }
+};
+function ytoast(m){ const t=document.getElementById("toast"); if(!t) return; t.textContent=m; t.classList.add("on"); clearTimeout(ytoast.t); ytoast.t=setTimeout(()=>t.classList.remove("on"),2600); }
+function setLoc(code,v){ v=tr(String(v||"").trim()); const r=byCode.get(code); if(!r) return; r.loc=v; YER[code]={loc:v,t:Date.now()}; saveYer(); search(q.value); if(YerSync.on) YerSync.later(); else ytoast("✓ Yer bu cihaza kaydedildi"); }
 document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün";
 const q=document.getElementById("q"), out=document.getElementById("out");
 
@@ -183,7 +207,7 @@ function card(r){
   const search=r.bc?SITE+"arama?q="+encodeURIComponent(r.bc):"";
   const main=url||search;
   return `<article class="card">
-    <div class="loc ${r.loc?"":"none"}"><span class="loc-label">Yeri</span><span class="loc-val">${r.loc?esc(r.loc):"Sayım listesinde yok"}</span></div>
+    <div class="loc ${r.loc?"":"none"}" data-code="${esc(r.code)}"><span class="loc-label">Yeri</span><span class="loc-val">${r.loc?esc(r.loc):"Yeri girilmemiş"}</span><button class="locbtn" type="button" data-loc="${esc(r.code)}">${r.loc?"✏️ Değiştir":"+ Yer gir"}</button></div>
     ${r.img?`<a class="pic" href="${IMG+r.img.replace(/-O\.(\w+)$/,"-B.$1")}" target="_blank" rel="noopener"><img src="${IMG+r.img}" alt="${esc(r.name)}" onerror="this.closest('a').hidden=true"></a>`:""}
     <div class="body">
       <h2 class="name">${esc(base)}${color?`<br><span class="color">${esc(color)}</span>`:""}</h2>
@@ -218,9 +242,17 @@ function showEmpty(){
   out.innerHTML=`<div class="empty"><strong>Etiketteki kodu yaz</strong>Kod tırnak içinde yazar, örneğin “AE390705”. Ürünün rafı, adı ve rengi burada büyük çıkar. Fotoğrafa dokununca büyük hali açılır.</div>`;
 }
 let t; q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>search(q.value),120)});
-out.addEventListener("click",e=>{const b=e.target.closest(".alt"); if(b){q.value=b.dataset.code;search(q.value);window.scrollTo({top:0})}});
+out.addEventListener("click",e=>{
+  const lb=e.target.closest(".locbtn"); if(lb){ const box=lb.closest(".loc"), code=lb.dataset.loc, r=byCode.get(code);
+    box.classList.remove("none"); box.innerHTML=`<span class="loc-label">Yeri</span><form class="locform"><input value="${esc(r.loc||"")}" placeholder="örn. A-3-2" aria-label="Raf yeri" autocomplete="off" autocapitalize="characters"><button type="submit">Kaydet</button><button type="button" class="g">Vazgeç</button>${r.loc0&&r.loc0!==r.loc?`<button type="button" class="g" data-old>Sayımdaki yere dön (${esc(r.loc0)})</button>`:""}<span class="locnote">${YerSync.on?"Kaydedince tüm bilgisayar ve telefonlarda görünür.":esc(YerSync.msg||"Bu cihaza kaydedilir.")}</span></form>`;
+    const f=box.querySelector("form"), i=f.querySelector("input"); i.focus(); i.select();
+    f.addEventListener("submit",ev=>{ev.preventDefault(); setLoc(code,i.value);});
+    f.querySelector("button.g").onclick=()=>search(q.value);
+    const od=f.querySelector("[data-old]"); if(od) od.onclick=()=>setLoc(code,r.loc0);
+    return; }
+  const b=e.target.closest(".alt"); if(b){q.value=b.dataset.code;search(q.value);window.scrollTo({top:0})}});
 document.getElementById("clear").addEventListener("click",()=>{q.value="";showEmpty();q.focus()});
-showEmpty();
+showEmpty(); YerSync.start();
 /* ---------- Toplama listesi ---------- */
 (function(){
 const IMG2="https://yapayciceksitesi.tsoftstatic.com/";
