@@ -1,7 +1,7 @@
 {
   "status": "barcodes",
-  "updatedAt": "2026-12-09T12:13:12.641Z",
-  "packageCount": 4,
+  "updatedAt": "2026-12-09T13:37:51.373Z",
+  "packageCount": 6,
   "items": [
     {
       "code": "8685198001101",
@@ -9,6 +9,14 @@
     },
     {
       "code": "8685198004584",
+      "adet": null
+    },
+    {
+      "code": "8685198006403",
+      "adet": null
+    },
+    {
+      "code": "8685198007912",
       "adet": null
     },
     {
