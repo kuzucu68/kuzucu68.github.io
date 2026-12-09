@@ -135,7 +135,7 @@ main{display:grid;gap:14px}
   </header>
   <main id="out"></main>
 <section class="tp" id="tp" hidden>
-  <div class="tp-panel" id="autoPanel"><b>Trendyol · ChatGPT aktarımı</b><p class="hint" id="autoStatus" role="status">Aktarım kontrol ediliyor…</p><button class="tp-b g" id="autoRefresh" type="button">Aktarımı kontrol et</button><button class="tp-b" id="autoApply" type="button" hidden>Yeni doğrulanmış listeyi al</button><p class="hint">Yalnızca adedi doğrulanmış ürünler alınır. Mevcut toplama listesi doluysa yeni listeyi yüklemeden önce onay istenir.</p></div>
+  <div class="tp-panel" id="autoPanel"><b>Trendyol · ChatGPT aktarımı</b><p class="hint" id="autoStatus" role="status">Aktarım kontrol ediliyor…</p><button class="tp-b g" id="autoRefresh" type="button">Trendyol aktarımını göster / yenile</button><button class="tp-b" id="autoApply" type="button" hidden>Trendyol ürünlerini göster</button><p class="hint">Adet bilgisi Trendyol panelinden ayrıca kontrol edilir. Barkod listesi mevcut toplama listenizi değiştirmez.</p><div id="autoPreview" hidden></div></div>
   <div class="tp-panel tp-in">
     <div class="tp-photo">
       <label class="tp-b cam" for="ocrFile">📷 Sipariş kağıdının fotoğrafını çek / yükle</label>
@@ -333,7 +333,19 @@ async function autoCheck(){
  if(autoBusy)return; autoBusy=true;
  try{
  const res=await fetch("./siparisler.json",{cache:"no-store"}); if(!res.ok)throw Error("Aktarım dosyası okunamadı");
- const data=await res.json(); if(data.status!=="verified"){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Otomatik aktarım henüz hazır değil. Trendyol sipariş adetlerinin doğrulanması bekleniyor.";return;}
+ const data=await res.json(); 
+ if(data.status==="barcodes"){
+  if(!Array.isArray(data.items)||!data.items.every(x=>typeof x.code==="string"&&/^\d{8,14}$/.test(x.code)))throw Error("Barkod biçimi geçersiz");
+  const entries=[...new Set(data.items.map(x=>x.code))].map(code=>({code,r:find(code)})).sort((a,b)=>cmp(a.r||{loc:"",name:a.code},b.r||{loc:"",name:b.code}));
+  autoPending=null;
+  $("autoApply").hidden=true;
+  $("autoStatus").textContent=(data.packageCount||0)+" paket · "+entries.length+" farklı barkod · Adetler doğrulanmadı · "+String(data.updatedAt||"");
+  const target=$("autoPreview");target.hidden=false;
+  target.innerHTML=entries.map(({code,r})=>'<div class="tp-it">'+(r&&r.img?'<img src="'+IMG2+esc(r.img)+'" alt="" loading="lazy">':'<span class="ni">foto yok</span>')+'<span><span class="tp-loc">'+esc(r&&r.loc||"Raf bulunamadı")+'</span><br><span class="tp-nm">'+esc(r?r.name:"Ürün eşleşmedi")+'</span><br><span class="tp-cd">'+esc(code)+'</span></span><span class="tp-q" title="Adet bilinmiyor">?</span></div>').join("");
+  return;
+ }
+ $("autoPreview").hidden=true;
+ if(data.status!=="verified"){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Otomatik aktarım henüz hazır değil. Trendyol sipariş adetlerinin doğrulanması bekleniyor.";return;}
  if(typeof data.id!=="string"||!data.id||typeof data.updatedAt!=="string"||!Array.isArray(data.items)||!data.items.every(x=>typeof x.code==="string"&&/^[a-zA-Z0-9_.-]+$/.test(x.code)&&Number.isSafeInteger(x.quantity)&&x.quantity>=1&&x.quantity<=999))throw Error("Aktarım biçimi geçersiz");
  if(data.id===autoSeen){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Son doğrulanmış aktarım zaten alındı: "+data.updatedAt;return;}
  autoPending={id:data.id,updatedAt:data.updatedAt,lines:data.items.map(x=>x.code+" x"+x.quantity).join("\n")};
