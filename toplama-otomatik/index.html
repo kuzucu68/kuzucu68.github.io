@@ -135,7 +135,7 @@ main{display:grid;gap:14px}
   </header>
   <main id="out"></main>
 <section class="tp" id="tp" hidden>
-  <div class="tp-panel" id="autoPanel"><b>Trendyol · ChatGPT aktarımı</b><p class="hint" id="autoStatus" role="status">Aktarım kontrol ediliyor…</p><button class="tp-b g" id="autoRefresh" type="button">Trendyol aktarımını göster / yenile</button><button class="tp-b" id="autoApply" type="button" hidden>Trendyol ürünlerini göster</button><p class="hint">Adetleri Trendyol panelinden kontrol edin. Otomatik ürünler aşağıdaki raf listesine eklenir; toplandı işareti bu cihazda saklanır.</p></div>
+  <div class="tp-panel" id="autoPanel"><b>Trendyol · ChatGPT aktarımı</b><p class="hint" id="autoUpdated">Son güncelleme: —</p><p class="hint" id="autoStatus" role="status">Aktarım kontrol ediliyor…</p><button class="tp-b g" id="autoRefresh" type="button">Trendyol aktarımını göster / yenile</button><button class="tp-b" id="autoApply" type="button" hidden>Trendyol ürünlerini göster</button><p class="hint">Yalnızca Created / Picking durumundaki paketler aktarılır. Adedi bilinmeyen ürünler ? ile gösterilir.</p></div>
   <div class="tp-panel tp-in">
     <div class="tp-photo">
       <label class="tp-b cam" for="ocrFile">📷 Sipariş kağıdının fotoğrafını çek / yükle</label>
@@ -261,8 +261,8 @@ const byCode=new Map(), byBc=new Map();
 const $=id=>document.getElementById(id);
 function index(){ byCode.clear(); byBc.clear(); rows.forEach(r=>{byCode.set(r.k,r); if(r.bc) byBc.set(r.bc,r);}); }
 index(); window.__tpIndex=index;
-let importedCodes=[]; let importedId=""; let importedPicked=new Set(); try{const a=JSON.parse(localStorage.getItem("toplama-otomatik-barkod-v2")||"null");if(a){importedCodes=a.codes||[];importedId=a.id||"";importedPicked=new Set(a.picked||[])}}catch(e){}
-function saveImported(){try{localStorage.setItem("toplama-otomatik-barkod-v2",JSON.stringify({codes:importedCodes,id:importedId,picked:[...importedPicked]}))}catch(e){}}
+let importedCodes=[]; let importedQty={}; let importedId=""; let importedPicked=new Set(); try{const a=JSON.parse(localStorage.getItem("toplama-otomatik-barkod-v2")||"null");if(a){importedCodes=a.codes||[];importedQty=a.qty||{};importedId=a.id||"";importedPicked=new Set(a.picked||[])}}catch(e){}
+function saveImported(){try{localStorage.setItem("toplama-otomatik-barkod-v2",JSON.stringify({codes:importedCodes,qty:importedQty,id:importedId,picked:[...importedPicked]}))}catch(e){}}
 const KEY="toplama-otomatik-v1"; let picked=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s){$("src").value=s.src||""; picked=new Set(s.picked||[]);}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({src:$("src").value,picked:[...picked]}))}catch(e){}}
@@ -280,13 +280,13 @@ function build(){
     hits.forEach(r=>totals.set(r,(totals.get(r)||0)+qn));
   }
   const manual=[...totals.entries()].map(([r,qn])=>Object.assign({},r,{q:qn}));
-  const auto=importedCodes.map(code=>{const r=find(code);return Object.assign({},r||{name:"Ürün eşleşmedi",code:code,loc:"",img:""}, {k:"auto:"+code,q:"?",auto:true,bc:code});});
+  const auto=importedCodes.map(code=>{const r=find(code);return Object.assign({},r||{name:"Ürün eşleşmedi",code:code,loc:"",img:""}, {k:"auto:"+code,q:importedQty[code]??"?",auto:true,bc:code});});
   render([...manual,...auto].sort(cmp),unknown);
 }
 function render(items,unknown){
   const out=$("tpo");
   if(!items.length&&!unknown.length){ out.innerHTML=`<p class="hint">Liste boş. Sipariş satırlarını yapıştırıp “Listeyi oluştur”a bas.</p>`; return; }
-  const tot=items.reduce((a,b)=>a+(b.auto?0:b.q),0), autoCount=items.filter(x=>x.auto).length;
+  const tot=items.reduce((a,b)=>a+(typeof b.q==="number"?b.q:0),0), autoCount=items.filter(x=>x.q==="?").length;
   let h=`<div class="tp-panel"><div class="tp-sum"><span><b>${items.length}</b> çeşit</span><span><b>${tot}</b> doğrulanmış adet</span>${autoCount?`<span>${autoCount} ürünün adedi belirsiz</span>`:""}<span id="tpd"></span></div><div class="tp-prog"><div id="tpg"></div></div></div>`;
   let cur=null;
   items.forEach(it=>{
@@ -322,43 +322,32 @@ $("cl").addEventListener("click",()=>{$("src").value="";picked.clear();save();bu
 $("pr").addEventListener("click",()=>window.print());
 $("src").addEventListener("input",save);
 build();
-let autoPending=null, autoBusy=false;
-const autoKey="toplama-otomatik-aktarim-v1";
-let autoSeen=""; try{autoSeen=localStorage.getItem(autoKey)||""}catch(e){}
-function autoApply(){
- if(!autoPending)return;
- if($("src").value.trim()&&!confirm("Mevcut toplama listesi yeni doğrulanmış listeyle değişecek. Devam edilsin mi?"))return;
- $("src").value=autoPending.lines; picked.clear(); save(); build();
- autoSeen=autoPending.id; try{localStorage.setItem(autoKey,autoSeen)}catch(e){}
- $("autoStatus").textContent="Doğrulanmış aktarım yüklendi. Tarih: "+autoPending.updatedAt;
- $("autoApply").hidden=true; autoPending=null;
+let autoBusy=false, lastUpdated="";
+function showUpdated(){
+ const t=Date.parse(lastUpdated);
+ $("autoUpdated").textContent=Number.isFinite(t)?"Son güncelleme: "+new Date(t).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" ("+Math.max(0,Math.floor((Date.now()-t)/60000))+" dakika önce)":"Son güncelleme: bilinmiyor";
 }
 async function autoCheck(){
- if(autoBusy)return; autoBusy=true;
+ if(autoBusy)return;autoBusy=true;$("autoRefresh").disabled=true;
  try{
- const res=await fetch("./siparisler.json",{cache:"no-store"}); if(!res.ok)throw Error("Aktarım dosyası okunamadı");
- const data=await res.json(); 
- if(data.status==="barcodes"){
-  if(!Array.isArray(data.items)||!data.items.every(x=>typeof x.code==="string"&&/^\d{8,14}$/.test(x.code)))throw Error("Barkod biçimi geçersiz");
-  const codes=[...new Set(data.items.map(x=>x.code))];
-  autoPending=null; $("autoApply").hidden=true;
-  const nextId=String(data.id||"");
-  if(nextId!==importedId||JSON.stringify(codes)!==JSON.stringify(importedCodes)){
-    if(nextId!==importedId) importedPicked.clear();
-    importedCodes=codes; importedId=nextId; saveImported(); build();
-  }
-  $("autoStatus").textContent=(data.packageCount||0)+" paket · "+codes.length+" farklı barkod · Adetler doğrulanmadı · "+String(data.updatedAt||"");
-  return;
- }
- if(data.status!=="verified"){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Otomatik aktarım henüz hazır değil. Trendyol sipariş adetlerinin doğrulanması bekleniyor.";return;}
- if(typeof data.id!=="string"||!data.id||typeof data.updatedAt!=="string"||!Array.isArray(data.items)||!data.items.every(x=>typeof x.code==="string"&&/^[a-zA-Z0-9_.-]+$/.test(x.code)&&Number.isSafeInteger(x.quantity)&&x.quantity>=1&&x.quantity<=999))throw Error("Aktarım biçimi geçersiz");
- if(data.id===autoSeen){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Son doğrulanmış aktarım zaten alındı: "+data.updatedAt;return;}
- autoPending={id:data.id,updatedAt:data.updatedAt,lines:data.items.map(x=>x.code+" x"+x.quantity).join("\n")};
- if(!$("src").value.trim()&&data.items.length)autoApply();else{$("autoStatus").textContent="Yeni doğrulanmış liste hazır: "+data.updatedAt;$("autoApply").hidden=false;}
- }catch(e){autoPending=null;$("autoApply").hidden=true;$("autoStatus").textContent="Aktarım kontrol edilemedi. Mevcut liste korundu.";}finally{autoBusy=false;}
+ const res=await fetch("siparisler.json?t="+Date.now(),{cache:"no-store"});
+ if(!res.ok)throw Error("Aktarım dosyası okunamadı");
+ const data=await res.json();
+ if(!["verified","barcodes"].includes(data.status)||!Number.isSafeInteger(data.packageCount)||data.packageCount<0||!Array.isArray(data.items)||!data.items.every(x=>typeof x.code==="string"&&/^\d{8,14}$/.test(x.code)&&(x.adet==null||Number.isSafeInteger(x.adet)&&x.adet>0)))throw Error("Aktarım biçimi geçersiz");
+ if((data.packageCount===0)!==(data.items.length===0))throw Error("Paket ve ürün listesi tutarsız");
+ if(data.status==="verified"&&data.items.some(x=>x.adet==null))throw Error("Doğrulanmış adet eksik");
+ const qty={},codes=[];
+ for(const x of data.items){if(!codes.includes(x.code)){codes.push(x.code);qty[x.code]=x.adet??null;}else{qty[x.code]=qty[x.code]==null||x.adet==null?null:qty[x.code]+x.adet;}}
+ const nextId=JSON.stringify(codes.slice().sort().map(c=>[c,qty[c]]));
+ if(nextId!==importedId){importedPicked.clear();importedId=nextId;}
+ importedCodes=codes;importedQty=qty;saveImported();build();
+ lastUpdated=String(data.updatedAt||"");showUpdated();
+ $("autoStatus").textContent=data.packageCount+" paket · "+codes.length+" farklı barkod"+(codes.some(c=>qty[c]==null)?" · Adetler doğrulanmadı":"");
+ }catch(e){$("autoStatus").textContent="Aktarım kontrol edilemedi: "+e.message+" — mevcut liste güncel olmayabilir.";}
+ finally{autoBusy=false;$("autoRefresh").disabled=false;}
 }
-$("autoRefresh").addEventListener("click",autoCheck);$("autoApply").addEventListener("click",autoApply);
-autoCheck();setInterval(()=>{if(!document.hidden)autoCheck()},60000);
+$("autoRefresh").addEventListener("click",autoCheck);
+autoCheck();setInterval(()=>{showUpdated();if(!document.hidden)autoCheck()},60000);
 
 /* sekmeler */
 const tabs=document.querySelectorAll(".tabs button");
@@ -606,7 +595,7 @@ $("u-go").addEventListener("click",async()=>{
 
 }
 (async function(){
-  if(!Oturum.requireLogin("toplama-otomatik")) return;
+  if(!Oturum.loggedIn()){location.replace(Oturum.ROOT+"?git=toplama-otomatik");return;}
   let d=null; try{ d=await Oturum.data(); }catch(e){}
   if(!d){ location.replace(Oturum.ROOT+"?git=toplama-otomatik"); return; }
   document.getElementById("app").hidden=false;
