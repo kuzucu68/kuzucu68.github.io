@@ -1,6 +1,23 @@
 {
-  "status": "verified",
-  "updatedAt": "2026-12-09T12:04:49.130Z",
-  "packageCount": 0,
-  "items": []
+  "status": "barcodes",
+  "updatedAt": "2026-12-09T12:13:12.641Z",
+  "packageCount": 4,
+  "items": [
+    {
+      "code": "8685198001101",
+      "adet": null
+    },
+    {
+      "code": "8685198004584",
+      "adet": null
+    },
+    {
+      "code": "8685198009909",
+      "adet": null
+    },
+    {
+      "code": "8685198009992",
+      "adet": null
+    }
+  ]
 }
