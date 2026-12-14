@@ -1,7 +1,7 @@
 {
   "status": "barcodes",
-  "updatedAt": "2026-12-13T05:01:14.119Z",
-  "packageCount": 16,
+  "updatedAt": "2026-12-14T05:03:52.948Z",
+  "packageCount": 39,
   "items": [
     {
       "code": "8685198001491",
@@ -9,6 +9,10 @@
     },
     {
       "code": "8685198001538",
+      "adet": null
+    },
+    {
+      "code": "8685198001644",
       "adet": null
     },
     {
@@ -24,6 +28,10 @@
       "adet": null
     },
     {
+      "code": "8685198003310",
+      "adet": null
+    },
+    {
       "code": "8685198003549",
       "adet": null
     },
@@ -32,11 +40,27 @@
       "adet": null
     },
     {
+      "code": "8685198006403",
+      "adet": null
+    },
+    {
       "code": "8685198007523",
       "adet": null
     },
     {
+      "code": "8685198007585",
+      "adet": null
+    },
+    {
       "code": "8685198007660",
+      "adet": null
+    },
+    {
+      "code": "8685198007677",
+      "adet": null
+    },
+    {
+      "code": "8685198007912",
       "adet": null
     },
     {
@@ -48,7 +72,15 @@
       "adet": null
     },
     {
+      "code": "8685198010097",
+      "adet": null
+    },
+    {
       "code": "8685198010370",
+      "adet": null
+    },
+    {
+      "code": "8685198010981",
       "adet": null
     },
     {
@@ -61,6 +93,10 @@
     },
     {
       "code": "8685198012480",
+      "adet": null
+    },
+    {
+      "code": "8685198012879",
       "adet": null
     }
   ]
