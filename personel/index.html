@@ -11,5 +11,10 @@
   let h=null; try{ h=await Oturum.adminPage(name); }catch(e){}
   if(!h){ location.replace(Oturum.ROOT+"?admin="+name); return; }
   document.open(); document.write(h); document.close();
+  // Shared screen-only theme; authentication and application HTML stay unchanged.
+  document.documentElement.classList.add("ycs-admin-theme");
+  const theme=document.createElement("link");
+  theme.rel="stylesheet"; theme.href="/img/ycs-cam-apps.css?v=1"; theme.media="screen";
+  document.head.appendChild(theme);
 })();
 </script></body></html>
