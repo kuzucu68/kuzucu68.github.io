@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.0 — YCS Panel renkleri */
+/* WhatsApp Merkezi v1.1 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -74,7 +74,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.0</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.1</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
@@ -154,7 +154,14 @@ function telefon(t){
   return null;
 }
 function telGoster(d){ return d&&d.startsWith("90")&&d.length===12?"0"+d.slice(2,5)+" "+d.slice(5,8)+" "+d.slice(8,10)+" "+d.slice(10):("+"+d); }
-function trZaman(s){ if(!s) return null; const t=Date.parse(String(s).replace(" ","T")+"+03:00"); return isNaN(t)?null:t; }
+function trZaman(s){
+  if(s==null||s==="") return null;
+  let x=String(s).trim();
+  if(/^\d+$/.test(x)){ const n=Number(x); return n<1e12?n*1000:n; }  // Unix saniye/milisaniye
+  x=x.replace(/(\.\d{3})\d+/,"$1");                                    // 6 haneli kesirleri kısalt
+  const t=/(Z|[+-]\d\d:?\d\d)$/.test(x)?Date.parse(x):Date.parse(x.replace(" ","T")+"+03:00");
+  return isNaN(t)?null:t;
+}
 function once(t){ if(!t) return ""; const fark=Date.now()-t, dk=Math.round(fark/60000);
   if(dk<1) return "az önce"; if(dk<60) return dk+" dk önce"; const sa=Math.round(dk/60); if(sa<24) return sa+" saat önce"; const g=Math.round(sa/24); return g===1?"dün":g+" gün önce"; }
 function saat(t){ return new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
@@ -174,8 +181,8 @@ function siparisListeleri(){
   const s=SIPARIS.filter(o=>!o.pazaryeri&&!gizli.has(o.durum));
   return {
     siparis: s.filter(o=>{ const t=trZaman(o.olusturma); return t&&simdi-t<=uc&&!kargo.has(o.durum)&&!teslim.has(o.durum); }).sort((a,b)=>(trZaman(b.olusturma)||0)-(trZaman(a.olusturma)||0)),
-    kargo: s.filter(o=>kargo.has(o.durum)).sort((a,b)=>(trZaman(b.guncelleme)||0)-(trZaman(a.guncelleme)||0)),
-    yorum: s.filter(o=>{ if(!teslim.has(o.durum)) return false; const t=trZaman(o.guncelleme)||trZaman(o.olusturma); return t&&simdi-t>=bekle; }).sort((a,b)=>(trZaman(b.guncelleme)||0)-(trZaman(a.guncelleme)||0)),
+    kargo: s.filter(o=>{ if(!kargo.has(o.durum)) return false; const t=trZaman(o.guncelleme)||trZaman(o.olusturma); return t&&simdi-t<=uc; }).sort((a,b)=>(trZaman(b.guncelleme)||0)-(trZaman(a.guncelleme)||0)),
+    yorum: s.filter(o=>{ if(!teslim.has(o.durum)&&!kargo.has(o.durum)) return false; const t=trZaman(o.guncelleme)||trZaman(o.olusturma); return t&&simdi-t>=bekle; }).sort((a,b)=>(trZaman(b.guncelleme)||0)-(trZaman(a.guncelleme)||0)),
   };
 }
 function sepetListesi(){ return SEPET.filter(m=>!m.sepettenSonraSiparis); }
@@ -240,7 +247,7 @@ function ciz(){
   } else {
     const l=siparisListeleri()[aktif].filter(o=>goster||!o.gonderildi[aktif]);
     html=l.map(o=>kartSiparis(o,aktif)).join("");
-    if(!l.length) html=`<div class="empty">${{siparis:"Son 3 günde mesaj bekleyen yeni sipariş yok.",kargo:"Kargo bildirimi bekleyen sipariş yok.",yorum:"Yorum istenecek teslim edilmiş sipariş yok."}[aktif]}</div>`;
+    if(!l.length) html=`<div class="empty">${{siparis:"Son 3 günde mesaj bekleyen yeni sipariş yok.",kargo:"Son 3 günde kargoya verilip bildirim bekleyen sipariş yok.",yorum:"Yorum istenecek sipariş yok."}[aktif]}</div>`;
   }
   $("liste").innerHTML=html;
   $("durumYazi").textContent=sonAlinma?"Son güncelleme: "+new Date(sonAlinma).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"";
@@ -264,9 +271,9 @@ async function yukle(){
 function tahminEt(){
   const k=[],t=[],g=[];
   for(const d of DURUMLAR){ const a=kucuk(d.ad);
-    if(/iptal|iade|red|başarısız|basarisiz/.test(a)) g.push(d.id);
-    else if(/teslim edil|teslim alındı|tamamlan/.test(a)) t.push(d.id);
-    else if(/kargo/.test(a)) k.push(d.id); }
+    if(/iptal|iade|red|başarısız|basarisiz|henüz tamamlanmad|pos onay/.test(a)) g.push(d.id);
+    else if(/teslim edil|teslim alındı|süreç tamamlan/.test(a)) t.push(d.id);
+    else if(/kargoya veril/.test(a)) k.push(d.id); }
   AYAR.kargoDurumlari=k; AYAR.teslimDurumlari=t; AYAR.gizliDurumlar=g; AYAR._tahmin=true;
 }
 
@@ -308,10 +315,10 @@ function ayarlarCiz(){
   <form id="af" class="card" style="gap:14px">
     <fieldset><legend>Kargoya verildi sayılan durumlar</legend><div class="checks">${kutu("k",AYAR.kargoDurumlari||[])}</div></fieldset>
     <fieldset><legend>Teslim edildi sayılan durumlar</legend><div class="checks">${kutu("t",AYAR.teslimDurumlari||[])}</div></fieldset>
-    <fieldset><legend>Hiç gösterilmeyecek durumlar</legend><p class="help">İptal ve iade gibi durumlar. Bu siparişlere mesaj önerilmez.</p><div class="checks">${kutu("g",AYAR.gizliDurumlar||[])}</div></fieldset>
+    <fieldset><legend>Hiç gösterilmeyecek durumlar</legend><p class="help">İptal, iade ve ödemesi tamamlanmamış siparişler. Bu siparişlere mesaj önerilmez.</p><div class="checks">${kutu("g",AYAR.gizliDurumlar||[])}</div></fieldset>
     <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <label class="f">Sepet hatırlatma kupon kodu<input type="text" id="aKupon" value="${esc(AYAR.kupon||"")}" placeholder="örn. SEPET5" autocomplete="off"></label>
-      <label class="f">Teslimden kaç gün sonra yorum istensin<input type="number" id="aGun" min="0" max="14" value="${esc(AYAR.yorumBekleGun)}"></label>
+      <label class="f">Kargoya verildikten (veya teslimden) kaç gün sonra yorum istensin<input type="number" id="aGun" min="0" max="14" value="${esc(AYAR.yorumBekleGun)}"></label>
     </div>
     <p class="help">Mesajlarda kullanabilecekleriniz: <code>{ad}</code> <code>{soyad}</code> <code>{siparisNo}</code> <code>{urunler}</code> <code>{kargoFirma}</code> <code>{takipNo}</code> <code>{takipLink}</code> <code>{kupon}</code> <code>{tutar}</code>. Boş kalan satırlar mesajdan otomatik silinir.</p>
     <label class="f">Yeni sipariş mesajı<textarea id="sSiparis">${esc(S.siparis)}</textarea></label>
