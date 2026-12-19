@@ -1,4 +1,4 @@
-/* YCS — Pazaryeri yorumları (ürün sayfası, T-Soft "Yorumlar" sekmesi)  v1.0
+/* YCS — Pazaryeri yorumları (ürün sayfası, T-Soft "Yorumlar" sekmesi)  v1.1
  * Onaylanmış Trendyol vb. yorumlarını kaynağı ve tarihiyle gösterir.
  * Veri: ycs-whatsapp Worker /site-yorumlari (sadece onaylı yorumlar). */
 (function () {
@@ -94,13 +94,27 @@
       sekme.appendChild(s);
     }
   }
+  // T-Soft yorum alanını sekme açılınca yeniden doldurduğu için,
+  // alan her değiştiğinde bölümümüz yoksa tekrar ekleniyor.
+  var VERI = null;
+  function yerlestir() {
+    var alan = document.getElementById("product-comments");
+    if (!alan || !VERI || alan.querySelector("#ycs-pazaryeri-yorumlari")) return;
+    ciz(alan, VERI);
+  }
   function basla() {
     var alan = document.getElementById("product-comments");
     var kod = urunKodu();
-    if (!alan || !kod || document.getElementById("ycs-pazaryeri-yorumlari")) return;
+    if (!alan || !kod || window.__ycsYorumBasladi) return;
+    window.__ycsYorumBasladi = true;
     fetch(SUNUCU + "/site-yorumlari?kod=" + encodeURIComponent(kod))
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) ciz(alan, d); })
+      .then(function (d) {
+        if (!d || !d.ozet || !d.ozet.adet) return;
+        VERI = d;
+        yerlestir();
+        if (window.MutationObserver) new MutationObserver(yerlestir).observe(alan, { childList: true });
+      })
       .catch(function () {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla);
