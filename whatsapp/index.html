@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.1 — YCS Panel renkleri */
+/* WhatsApp Merkezi v1.2 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -24,7 +24,7 @@ a{color:var(--accent)}
 h1{font-size:1.25rem;margin:0;flex:1;display:flex;align-items:center;gap:10px}
 h1 .dot{width:30px;height:30px;border-radius:10px;background:linear-gradient(150deg,#5fe38b,#128c4a);display:grid;place-items:center;color:#fff}
 .ver{font-size:.75rem;color:var(--muted);font-weight:500}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;font:500 .95rem var(--f);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -65,6 +65,13 @@ legend{font-weight:700;padding:0 6px}
 .checks label{display:flex;gap:8px;align-items:center;font-size:.95rem}
 .help{font-size:.85rem;color:var(--muted);margin:0}
 code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6px;font-size:.85em}
+.stars{color:#e0a100;letter-spacing:1px;font-size:1rem}
+.ythumbs{display:flex;gap:6px;flex-wrap:wrap}
+.ythumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ysec{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ysec .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.src{background:#fff1e6;color:#c25400}
+@media (prefers-color-scheme:dark){.chip.src{background:#3a2412;color:#ffb27a}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.95rem;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -74,13 +81,14 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.1</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.2</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
     <button class="tab" role="tab" data-t="kargo" aria-selected="false">Kargoda <span class="n" id="n-kargo">–</span></button>
     <button class="tab" role="tab" data-t="yorum" aria-selected="false">Yorum iste <span class="n" id="n-yorum">–</span></button>
     <button class="tab" role="tab" data-t="sepet" aria-selected="false">Sepet hatırlatma <span class="n" id="n-sepet">–</span></button>
+    <button class="tab" role="tab" data-t="yorumlar" aria-selected="false">Pazaryeri yorumları <span class="n" id="n-yorumlar">–</span></button>
     <button class="tab" role="tab" data-t="ayarlar" aria-selected="false">Ayarlar</button>
   </nav>
 </div></header>
@@ -111,6 +119,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
     <div id="liste" style="display:grid;gap:12px"></div>
 
     <section id="ayarPanel" hidden style="display:grid;gap:12px"></section>
+    <section id="yorumPanel" hidden style="display:grid;gap:12px"></section>
   </main>
 </div>
 
@@ -228,10 +237,12 @@ function ikonWa(){ return `<svg width="18" height="18" viewBox="0 0 24 24" fill=
 
 function ciz(){
   const goster=$("gonderilenleriGoster").checked;
-  $("ayarPanel").hidden=aktif!=="ayarlar"; $("liste").hidden=aktif==="ayarlar"; $("araclar").hidden=aktif==="ayarlar";
+  const ozel=aktif==="ayarlar"||aktif==="yorumlar";
+  $("ayarPanel").hidden=aktif!=="ayarlar"; $("yorumPanel").hidden=aktif!=="yorumlar"; $("liste").hidden=ozel; $("araclar").hidden=ozel;
   $("izinKutusu").hidden=aktif!=="sepet";
   const u=$("uyari"); u.innerHTML="";
   if(aktif==="ayarlar"){ ayarlarCiz(); return; }
+  if(aktif==="yorumlar"){ yorumlarCiz(); return; }
   if(!AYAR){ $("liste").innerHTML=`<div class="empty"><span class="spin"></span> Yükleniyor…</div>`; return; }
   sayaclar();
   const eksik=!(AYAR.kargoDurumlari||[]).length||!(AYAR.teslimDurumlari||[]).length;
@@ -346,6 +357,69 @@ function ayarlarCiz(){
   $("aCikis").addEventListener("click",()=>{ cikis(); toast("Şifre bu cihazdan silindi."); });
 }
 
+/* ---- pazaryeri yorumları ---- */
+let YV=null, YD={}, YK={}, yFiltre="bekliyor", yAra="", yYukleniyor=false;
+const AKTAR_ANAHTAR=/^ycs-ty-\d+$/;
+function bekleyenAktarim(){ try{ const ks=Object.keys(localStorage).filter(k=>AKTAR_ANAHTAR.test(k)).sort((a,b)=>Number(a.split("-")[2])-Number(b.split("-")[2])); if(!ks.length) return null; const j=JSON.parse(ks.map(k=>localStorage.getItem(k)).join("")); return {ks,j}; }catch(e){ return null; } }
+async function yorumYukle(){
+  if(yYukleniyor) return; yYukleniyor=true;
+  try{ const r=await api("/yorumlar"); YV=r.veri||{kaynaklar:{}}; YD=r.durum||{}; YK=r.kaynaklar||{}; }
+  catch(e){ toast("Yorumlar alınamadı: "+e.message); }
+  finally{ yYukleniyor=false; yorumSayac(); if(aktif==="yorumlar") yorumlarCiz(); }
+}
+function tumYorumlar(){
+  const out=[]; if(!YV) return out;
+  for(const [kaynak,k] of Object.entries(YV.kaynaklar||{})){ const on=(YK[kaynak]||{}).resim||"";
+    for(const r of (k.y||[])) out.push({anahtar:kaynak+":"+r[0], kaynak, kaynakAd:(YK[kaynak]||{}).ad||kaynak, model:r[1], urun:(k.urunler||{})[r[1]]||r[1], puan:r[2], metin:r[3], tarih:r[4], resimler:(r[5]||[]).map(u=>/^https?:/.test(u)?u:on+u), durum:YD[kaynak+":"+r[0]]||"bekliyor"}); }
+  return out.sort((a,b)=>String(b.tarih).localeCompare(String(a.tarih)));
+}
+function yorumSayac(){ const n=tumYorumlar().filter(y=>y.durum==="bekliyor").length; const el=$("n-yorumlar"); if(el) el.textContent=YV?n:"–"; }
+function yildiz(p){ return "★★★★★".slice(0,p)+"☆☆☆☆☆".slice(0,5-p); }
+function yorumlarCiz(){
+  const P=$("yorumPanel");
+  if(!YV){ P.innerHTML=`<div class="empty"><span class="spin"></span> Yorumlar yükleniyor…</div>`; yorumYukle(); return; }
+  const hepsi=tumYorumlar(), say=d=>hepsi.filter(y=>y.durum===d).length;
+  const ak=bekleyenAktarim();
+  const q=kucuk(yAra);
+  const liste=hepsi.filter(y=>y.durum===yFiltre&&(!q||kucuk(y.urun+" "+y.model+" "+y.metin).includes(q)));
+  const gosterilen=liste.slice(0,150);
+  P.innerHTML=`
+  ${ak?`<div class="note info" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span><b>${ak.j.y.length}</b> ${esc((YK[ak.j.kaynak]||{}).ad||ak.j.kaynak)} yorumu bu tarayıcıda aktarılmayı bekliyor.</span><button class="btn main" id="yAktar">Sunucuya aktar</button></div>`:""}
+  <p class="note">Onayladığınız yorumlar sitedeki ürün sayfasının Yorumlar sekmesinde, kaynağı ve tarihiyle görünür. Yönetmelik gereği yorumların olumlu-olumsuz ayrımı yapılmadan yayınlanması beklenir. Küfür, kişisel bilgi ya da ürünle ilgisiz içerik gizlenebilir.</p>
+  <div class="ysec">
+    <button class="btn${yFiltre==="bekliyor"?" on":""}" data-yf="bekliyor">Bekleyen (${say("bekliyor")})</button>
+    <button class="btn${yFiltre==="onay"?" on":""}" data-yf="onay">Yayında (${say("onay")})</button>
+    <button class="btn${yFiltre==="gizli"?" on":""}" data-yf="gizli">Gizli (${say("gizli")})</button>
+    <input type="text" id="yAra" placeholder="Ürün adı, model kodu ya da yorumda ara" value="${esc(yAra)}" style="flex:1;min-width:200px">
+  </div>
+  ${yFiltre==="bekliyor"&&liste.length?`<div class="act"><button class="btn main" id="yHepsi">Listedeki ${liste.length} yorumun hepsini onayla</button><span class="meta">Arama yaptıysanız sadece bulunanlar onaylanır.</span></div>`:""}
+  <div style="display:grid;gap:10px">${gosterilen.map(y=>`
+    <article class="card" data-y="${esc(y.anahtar)}">
+      <div class="row1"><span class="stars" aria-label="${y.puan} yıldız">${yildiz(y.puan)}</span><span class="chip src">${esc(y.kaynakAd)}</span><span class="meta">${esc(new Date(trZaman(y.tarih)||Date.now()).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}))}</span></div>
+      <div class="meta"><b style="color:var(--fg)">${esc(y.urun)}</b> · ${esc(y.model)}</div>
+      ${y.metin?`<div>${esc(y.metin)}</div>`:`<div class="meta">Sadece puan verilmiş, yorum yazılmamış.</div>`}
+      ${y.resimler.length?`<div class="ythumbs">${y.resimler.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Müşteri fotoğrafı" loading="lazy"></a>`).join("")}</div>`:""}
+      <div class="act">${y.durum!=="onay"?`<button class="btn wa" data-yd="onay">Yayınla</button>`:""}${y.durum!=="gizli"?`<button class="btn" data-yd="gizli">Gizle</button>`:""}${y.durum!=="bekliyor"?`<button class="btn link" data-yd="bekliyor">Beklemeye al</button>`:""}</div>
+    </article>`).join("")||`<div class="empty">${hepsi.length?"Bu listede yorum yok.":"Henüz yorum aktarılmadı."}</div>`}</div>
+  ${liste.length>gosterilen.length?`<p class="meta" style="text-align:center">İlk 150 yorum gösteriliyor. Listeyi daraltmak için arama kutusunu kullanın.</p>`:""}`;
+  const ara=$("yAra"); ara.addEventListener("input",()=>{ yAra=ara.value; clearTimeout(yorumlarCiz.t); yorumlarCiz.t=setTimeout(()=>{ yorumlarCiz(); const a=$("yAra"); a.focus(); a.setSelectionRange(a.value.length,a.value.length); },250); });
+  const hb=$("yHepsi"); if(hb) hb.addEventListener("click",()=>{ if(confirm(liste.length+" yorum sitede yayınlansın mı?")) yorumDurum(liste.map(y=>y.anahtar),"onay"); });
+  const ab=$("yAktar"); if(ab) ab.addEventListener("click",()=>yorumAktar(ab));
+}
+async function yorumDurum(anahtarlar,durum){
+  try{ await api("/yorum-durum",{method:"POST",body:{anahtarlar,durum}}); for(const a of anahtarlar){ if(durum==="bekliyor") delete YD[a]; else YD[a]=durum; } yorumSayac(); yorumlarCiz(); toast(anahtarlar.length>1?anahtarlar.length+" yorum güncellendi.":({onay:"Yorum yayına alındı.",gizli:"Yorum gizlendi.",bekliyor:"Yorum beklemeye alındı."}[durum])); }
+  catch(e){ toast("Kaydedilemedi: "+e.message); }
+}
+async function yorumAktar(b){
+  const ak=bekleyenAktarim(); if(!ak) return; b.disabled=true; b.textContent="Aktarılıyor…";
+  try{ const r=await api("/yorum-ekle",{method:"POST",body:ak.j}); ak.ks.forEach(k=>ls.del(k)); toast(r.toplam+" yorum sunucuda ("+r.yeni+" yeni)."); YV=null; yorumYukle(); }
+  catch(e){ b.disabled=false; b.textContent="Sunucuya aktar"; toast("Aktarılamadı: "+e.message); }
+}
+$("yorumPanel").addEventListener("click",e=>{
+  const f=e.target.closest("[data-yf]"); if(f){ yFiltre=f.dataset.yf; yorumlarCiz(); return; }
+  const d=e.target.closest("[data-yd]"); if(d){ const k=d.closest("[data-y]"); if(k) yorumDurum([k.dataset.y],d.dataset.yd); }
+});
+
 /* ---- sekmeler, giriş ---- */
 function sekme(t){ aktif=t; document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t))); ciz(); }
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest(".tab"); if(b) sekme(b.dataset.t); });
@@ -354,7 +428,7 @@ $("sadeceIzinli").addEventListener("change",ciz);
 $("yenile").addEventListener("click",yukle);
 
 function cikis(){ sifre=""; ls.del("ycs-wa-sifre"); ss.del("ycs-wa-sifre"); $("ana").hidden=true; $("tabs").hidden=true; $("giris").hidden=false; }
-function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; ciz(); yukle(); }
+function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; ciz(); yukle(); yorumYukle(); }
 $("gf").addEventListener("submit",async e=>{
   e.preventDefault(); const b=$("gb"); b.disabled=true; $("ge").textContent="";
   sifre=$("gs").value;
