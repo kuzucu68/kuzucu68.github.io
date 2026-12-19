@@ -385,7 +385,7 @@ function yorumlarCiz(){
   const gosterilen=liste.slice(0,150);
   P.innerHTML=`
   ${ak?`<div class="note info" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span><b>${ak.j.y.length}</b> ${esc((YK[ak.j.kaynak]||{}).ad||ak.j.kaynak)} yorumu bu tarayıcıda aktarılmayı bekliyor.</span><button class="btn main" id="yAktar">Sunucuya aktar</button></div>`:""}
-  <p class="note">Onayladığınız yorumlar sitedeki ürün sayfasının Yorumlar sekmesinde, kaynağı ve tarihiyle görünür. Yönetmelik gereği yorumların olumlu-olumsuz ayrımı yapılmadan yayınlanması beklenir. Küfür, kişisel bilgi ya da ürünle ilgisiz içerik gizlenebilir.</p>
+  <p class="note">Onayladığınız yorumlar sitedeki ürün sayfasının Yorumlar sekmesinde “Müşteri değerlendirmeleri” başlığıyla ve tarihiyle görünür. Pazaryeri adı yazılmaz. Yönetmelik gereği yorumların olumlu-olumsuz ayrımı yapılmadan yayınlanması beklenir. Küfür, kişisel bilgi ya da ürünle ilgisiz içerik gizlenebilir.</p>
   <div class="ysec">
     <button class="btn${yFiltre==="bekliyor"?" on":""}" data-yf="bekliyor">Bekleyen (${say("bekliyor")})</button>
     <button class="btn${yFiltre==="onay"?" on":""}" data-yf="onay">Yayında (${say("onay")})</button>
