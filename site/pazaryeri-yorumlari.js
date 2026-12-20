@@ -1,10 +1,13 @@
-/* YCS — Müşteri değerlendirmeleri (ürün sayfası, T-Soft "Yorumlar" sekmesi)  v1.2
- * Panelde onaylanan müşteri yorumlarını tarihiyle gösterir.
+/* YCS — Müşteri değerlendirmeleri (ürün sayfası, T-Soft "Yorumlar" sekmesi)  v1.3
+ * Panelde onaylanan müşteri yorumlarını T-Soft'un kendi yorum kartlarıyla aynı görünümde,
+ * aynı listenin içinde gösterir. Yorum sayısı ve ortalama puan birlikte hesaplanır.
  * Veri: ycs-whatsapp Worker /site-yorumlari (sadece onaylı yorumlar). */
 (function () {
   "use strict";
   var SUNUCU = "https://ycs-whatsapp.kzcu68.workers.dev";
-  var ILK = 8;
+  var SAYFA = 10;
+
+  var VERI = null, goster = SAYFA, gozlemci = null, calisiyor = false, zaman = null;
 
   function urunKodu() {
     try {
@@ -17,54 +20,45 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function tarih(s) {
-    var t = Date.parse(String(s).replace(/(\.\d{3})\d+/, "$1") + (/(Z|[+-]\d\d:?\d\d)$/.test(s) ? "" : "+03:00"));
-    if (isNaN(t)) return "";
-    return new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  function kucuk(s) { return String(s || "").toLocaleLowerCase("tr-TR"); }
+  // Bölge bilgisi olmayan tarihler UTC kabul edilir
+  function zamanOku(s) {
+    s = String(s || "");
+    var t = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(s) ? s : s + "Z");
+    return isNaN(t) ? 0 : t;
   }
-  function yildiz(p) {
-    var h = "";
-    for (var i = 1; i <= 5; i++) h += '<span class="ycsy-y' + (i <= p ? " dolu" : "") + '">★</span>';
-    return '<span class="ycsy-yildiz" aria-label="5 üzerinden ' + p + ' yıldız">' + h + "</span>";
+  function iki(n) { return (n < 10 ? "0" : "") + n; }
+  function tarihMetni(ms) {
+    if (!ms) return "";
+    var d = new Date(ms);
+    return iki(d.getDate()) + "." + iki(d.getMonth() + 1) + "." + d.getFullYear() + " | " + iki(d.getHours()) + ":" + iki(d.getMinutes());
   }
+  // T-Soft kartındaki "21.09.2026 | 23:18" biçimini okur
+  function yerliTarih(metin) {
+    var m = String(metin || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : 0;
+  }
+  function yildizlar(p) {
+    var i5 = '<i class="ti-star"></i><i class="ti-star"></i><i class="ti-star"></i><i class="ti-star"></i><i class="ti-star"></i>';
+    return '<div class="stars comments-stars">' + i5 + '<span class="stars-fill" style="width: ' + Math.max(0, Math.min(100, p / 5 * 100)) + '%;">' + i5 + "</span></div>";
+  }
+
   function stil() {
     if (document.getElementById("ycsy-stil")) return;
     var css =
-      ".ycsy{margin:18px 0 6px;font-family:inherit;color:#231c26}" +
-      ".ycsy-bas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border:1px solid #eadbe2;border-radius:12px;background:#fbf6f8}" +
-      ".ycsy-bas h3{margin:0;font-size:1.05rem;font-weight:700;color:#99224c}" +
-      ".ycsy-ort{display:flex;align-items:center;gap:8px;font-weight:700}" +
-      ".ycsy-ort b{font-size:1.4rem}" +
-      ".ycsy-not{flex-basis:100%;font-size:.82rem;color:#6f6573;margin:0}" +
-      ".ycsy-yildiz{letter-spacing:1px;white-space:nowrap}.ycsy-y{color:#d9d3d6}.ycsy-y.dolu{color:#f2a900}" +
-      ".ycsy-liste{display:grid;gap:0;margin-top:6px}" +
-      ".ycsy-k{padding:14px 4px;border-bottom:1px solid #eee6ea}" +
-      ".ycsy-ust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.85rem;color:#6f6573}" +
-      ".ycsy-m{margin:8px 0 0;line-height:1.5;font-size:.95rem;white-space:pre-line}" +
       ".ycsy-r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}" +
-      ".ycsy-foto{display:block;width:72px;height:72px;padding:0;border-radius:8px;overflow:hidden;border:1px solid #eee6ea;background:#f6f1f3;cursor:zoom-in}" +
-      ".ycsy-r img{width:100%;height:100%;object-fit:cover;display:block}" +
-      ".ycsy-daha{margin:12px auto 0;display:block;border:1px solid #99224c;color:#99224c;background:#fff;border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}" +
-      ".ycsy-daha:hover{background:#99224c;color:#fff}" +
+      ".ycsy-foto{display:block;width:64px;height:64px;padding:0;border-radius:6px;overflow:hidden;border:1px solid #eee;background:#f6f6f6;cursor:zoom-in}" +
+      ".ycsy-foto img{width:100%;height:100%;object-fit:cover;display:block}" +
       ".ycsy-buyuk{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:rgba(20,12,18,.88);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}" +
       ".ycsy-buyuk img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}" +
       ".ycsy-buyuk button{position:absolute;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#231c26;font-size:26px;line-height:42px;cursor:pointer}" +
-      ".ycsy-sayi{display:inline-block;margin-left:6px;font-size:.75em;font-weight:700;background:#99224c;color:#fff;border-radius:999px;padding:1px 7px;vertical-align:middle}";
+      ".ycsy-daha{display:flex;justify-content:center;margin:8px 0}";
     var s = document.createElement("style");
     s.id = "ycsy-stil";
     s.textContent = css;
     document.head.appendChild(s);
   }
-  function kart(y) {
-    var r = (y.resimler || []).map(function (u) {
-      return '<button type="button" class="ycsy-foto" data-src="' + esc(u) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(u) + '" alt="Müşteri fotoğrafı" loading="lazy"></button>';
-    }).join("");
-    return '<div class="ycsy-k">' +
-      '<div class="ycsy-ust">' + yildiz(y.puan) + "<span>" + esc(tarih(y.tarih)) + "</span></div>" +
-      (y.metin ? '<p class="ycsy-m">' + esc(y.metin) + "</p>" : "") +
-      (r ? '<div class="ycsy-r">' + r + "</div>" : "") +
-      "</div>";
-  }
+
   function buyut(src) {
     var o = document.createElement("div");
     o.className = "ycsy-buyuk";
@@ -78,46 +72,184 @@
     document.body.appendChild(o);
     o.querySelector("button").focus();
   }
-  function ciz(alan, d) {
-    var o = d.ozet, ys = d.yorumlar || [];
-    if (!o || !o.adet || !ys.length) return;
-    stil();
-    var kutu = document.createElement("section");
-    kutu.className = "ycsy";
-    kutu.id = "ycs-musteri-yorumlari";
-    kutu.innerHTML =
-      '<div class="ycsy-bas"><h3>Müşteri değerlendirmeleri</h3>' +
-      '<span class="ycsy-ort"><b>' + String(o.ortalama).replace(".", ",") + "</b>" + yildiz(Math.round(o.ortalama)) + "<span>(" + o.adet + " değerlendirme)</span></span>" +
-      '<p class="ycsy-not">Ürünü mağazamızdan satın alan müşterilerimizin değerlendirmeleri, en yeniden eskiye sıralanmıştır.</p></div>' +
-      '<div class="ycsy-liste">' + ys.slice(0, ILK).map(kart).join("") + "</div>" +
-      (ys.length > ILK ? '<button type="button" class="ycsy-daha">Tüm değerlendirmeleri göster (' + ys.length + ")</button>" : "");
-    alan.appendChild(kutu);
-    kutu.addEventListener("click", function (e) {
-      var f = e.target.closest ? e.target.closest(".ycsy-foto") : null;
-      if (f) buyut(f.getAttribute("data-src"));
+
+  // T-Soft'un yorum kartıyla aynı yapı
+  function kart(y) {
+    var div = document.createElement("div");
+    div.className = "w-100 d-flex flex-wrap border border-light border-round bg-white p-2 comments-list-item";
+    div.setAttribute("data-ycs", "1");
+    var foto = (y.resimler || []).map(function (u) {
+      return '<button type="button" class="ycsy-foto" data-src="' + esc(u) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(u) + '" alt="Müşteri fotoğrafı" loading="lazy"></button>';
+    }).join("");
+    div.innerHTML =
+      '<div class="w-100 d-flex align-items-center flex-wrap gap-1 comments-list-item-left">' +
+        '<div class="comments-list-detail">' +
+          '<div class="d-flex align-items-center flex-wrap comments-list-info">' +
+            '<div class="fw-bold comments-list-name">' + esc(y.ad || "Müşteri") + "</div>" +
+            '<div class="d-flex align-items-center">' +
+              '<div class="comments-list-count"><span class="fw-bold">' + y.puan + "</span>/5</div>" +
+              yildizlar(y.puan) +
+            "</div>" +
+            '<div class="text-gray comments-list-date">' + esc(tarihMetni(y.zaman)) + "</div>" +
+          "</div>" +
+          '<div class="comments-list-description">' +
+            '<div class="text-gray">' + esc(y.metin) + "</div>" +
+            (foto ? '<div class="ycsy-r">' + foto + "</div>" : "") +
+          "</div>" +
+        "</div>" +
+        '<div class="w-100 d-flex align-items-center gap-2 gap-md-1 flex-wrap">' +
+          '<div class="d-flex comments-list-purchased"><div class="bg-white border border-primary border-round text-primary">Kullanıcı ürünü satın aldı.</div></div>' +
+        "</div>" +
+      "</div>";
+    div._ycsZaman = y.zaman;
+    div._ycsPuan = y.puan;
+    return div;
+  }
+
+  function sayiMetni(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+
+  // Başlıktaki "Yorumlar (N)", yıldızlar ve ortalama puan
+  function basligiGuncelle(kok, bizim) {
+    var bas = kok.querySelector(".comments-header");
+    if (!bas) return null;
+    var baslik = null;
+    [].forEach.call(bas.querySelectorAll(".comments-header-count"), function (e) {
+      if (!baslik && !e.closest(".comments-header-average")) baslik = e;
     });
-    var b = kutu.querySelector(".ycsy-daha");
-    if (b) b.addEventListener("click", function () {
-      kutu.querySelector(".ycsy-liste").innerHTML = ys.map(kart).join("");
-      b.remove();
+    if (!baslik) return null;
+    if (baslik.getAttribute("data-ycs-yerli") == null) {
+      var n0 = +((baslik.textContent.match(/\((\d+)\)/) || [])[1] || 0);
+      var ortEl = bas.querySelector(".comments-header-average .comments-header-count");
+      var a0 = ortEl ? parseFloat(String(ortEl.textContent).replace(",", ".")) || 0 : 0;
+      baslik.setAttribute("data-ycs-yerli", n0);
+      baslik.setAttribute("data-ycs-ort", a0);
+    }
+    var yerli = +baslik.getAttribute("data-ycs-yerli");
+    var yerliOrt = +baslik.getAttribute("data-ycs-ort");
+    var toplamAdet = yerli + bizim.adet;
+    var ort = toplamAdet ? (yerliOrt * yerli + bizim.toplam) / toplamAdet : 0;
+    baslik.textContent = "Yorumlar (" + toplamAdet + ")";
+
+    var dolgu = bas.querySelector(".comments-stars .stars-fill");
+    if (dolgu) dolgu.style.width = (ort / 5 * 100) + "%";
+    var ortKutu = bas.querySelector(".comments-header-average");
+    if (ortKutu) {
+      var sp = ortKutu.querySelector(".comments-header-count");
+      if (sp) sp.textContent = sayiMetni(ort);
+    } else if (toplamAdet) {
+      var yildizKutu = bas.querySelector(".comments-stars");
+      if (yildizKutu && yildizKutu.parentNode) {
+        ortKutu = document.createElement("div");
+        ortKutu.className = "comments-header-average";
+        ortKutu.innerHTML = '<span class="text-primary fw-bold comments-header-count">' + sayiMetni(ort) + "</span> Ortalama Puan";
+        yildizKutu.parentNode.appendChild(ortKutu);
+      }
+    }
+    return { adet: toplamAdet, ort: ort };
+  }
+
+  // Sekme adı: T-Soft'un kendi sayısı + bizim yorumlar
+  function sekmeGuncelle() {
+    [].forEach.call(document.querySelectorAll('a[href="#product-comments"]'), function (a) {
+      if (a.children.length) return;
+      if (a.getAttribute("data-ycs-yerli") == null) a.setAttribute("data-ycs-yerli", +((a.textContent.match(/\((\d+)\)/) || [])[1] || 0));
+      a.textContent = "Yorumlar (" + (+a.getAttribute("data-ycs-yerli") + VERI.length) + ")";
     });
-    var sekme = document.getElementById("tab-product-comments");
-    if (sekme && !sekme.querySelector(".ycsy-sayi")) {
-      var s = document.createElement("span");
-      s.className = "ycsy-sayi";
-      s.textContent = o.adet;
-      s.title = o.adet + " müşteri değerlendirmesi";
-      sekme.appendChild(s);
+  }
+  // Ürün başlığı altındaki (temada gizli) özet
+  function digerSayaclar(ozet) {
+    var ust = document.getElementById("comment-do-scroll");
+    if (ust) {
+      [].forEach.call(ust.childNodes, function (n) {
+        if (n.nodeType === 3 && /Yorum Yap/.test(n.textContent)) n.textContent = n.textContent.replace(/\(\d+\)/, "(" + ozet.adet + ")");
+      });
+      var f = ust.querySelector(".stars-fill");
+      if (f) f.style.width = (ozet.ort / 5 * 100) + "%";
     }
   }
-  // T-Soft yorum alanını sekme açılınca yeniden doldurduğu için,
-  // alan her değiştiğinde bölümümüz yoksa tekrar ekleniyor.
-  var VERI = null;
-  function yerlestir() {
-    var alan = document.getElementById("product-comments");
-    if (!alan || !VERI || alan.querySelector("#ycs-musteri-yorumlari")) return;
-    ciz(alan, VERI);
+
+  function siralamaTuru(kok) {
+    var s = kok.querySelector(".comments-sort");
+    var t = s && s.selectedIndex > 0 ? kucuk(s.options[s.selectedIndex].text) : "";
+    if (/eski/.test(t)) return "eski";
+    if (/yüksek/.test(t)) return "yuksek";
+    if (/düşük/.test(t)) return "dusuk";
+    return "yeni";
   }
+
+  function yerlestir() {
+    var kok = document.getElementById("product-comments-list");
+    if (!kok || !VERI || calisiyor) return;
+    var bas = kok.querySelector(".comments-header");
+    if (!bas) return;
+    calisiyor = true;
+    if (gozlemci) gozlemci.disconnect();
+    try {
+      // Arama kutusuna yazılan kelimeye göre bizim yorumları da süz
+      var aramaKutu = kok.querySelector(".comments-search-input");
+      var aranan = aramaKutu ? kucuk(aramaKutu.value.trim()) : "";
+      var bizim = VERI.filter(function (y) { return !aranan || kucuk(y.metin + " " + y.ad).indexOf(aranan) >= 0; });
+      var toplam = 0;
+      bizim.forEach(function (y) { toplam += y.puan; });
+
+      var ozet = basligiGuncelle(kok, { adet: bizim.length, toplam: toplam });
+      if (ozet) digerSayaclar(ozet);
+
+      if (bizim.length) {
+        // "henüz yorum eklenmemiştir" yazısını gizle
+        [].forEach.call(kok.querySelectorAll(".text-center"), function (e) {
+          if (/henüz yorum/i.test(e.textContent) && !e.querySelector(".comments-list-item")) e.style.display = "none";
+        });
+      }
+
+      var liste = kok.querySelector(".comments-list");
+      if (!liste && bizim.length) {
+        liste = document.createElement("div");
+        liste.className = "w-100 comments-list";
+        bas.parentNode.insertBefore(liste, bas.nextSibling);
+      }
+      if (liste) {
+        [].forEach.call(liste.querySelectorAll("[data-ycs], .ycsy-daha"), function (e) { e.remove(); });
+        var yerliKartlar = [].slice.call(liste.querySelectorAll(".comments-list-item"));
+        yerliKartlar.forEach(function (k) {
+          var d = k.querySelector(".comments-list-date");
+          var p = k.querySelector(".comments-list-count .fw-bold");
+          k._ycsZaman = yerliTarih(d && d.textContent);
+          k._ycsPuan = p ? +p.textContent || 0 : 0;
+        });
+        var hepsi = yerliKartlar.concat(bizim.map(kart));
+        var tur = siralamaTuru(kok);
+        hepsi.sort(function (a, b) {
+          if (tur === "eski") return a._ycsZaman - b._ycsZaman;
+          if (tur === "yuksek") return (b._ycsPuan - a._ycsPuan) || (b._ycsZaman - a._ycsZaman);
+          if (tur === "dusuk") return (a._ycsPuan - b._ycsPuan) || (b._ycsZaman - a._ycsZaman);
+          return b._ycsZaman - a._ycsZaman;
+        });
+        // Kartlardan sonra gelen T-Soft öğeleri (sayfalama vb.) en sonda kalsın
+        var sondakiler = [].slice.call(liste.children).filter(function (c) {
+          return !c.classList.contains("comments-list-item") && !c.classList.contains("comments-search");
+        });
+        hepsi.forEach(function (k, i) {
+          k.style.display = i < goster ? "" : "none";
+          liste.appendChild(k);
+        });
+        if (hepsi.length > goster) {
+          var d = document.createElement("div");
+          d.className = "ycsy-daha";
+          d.innerHTML = '<button type="button" class="btn btn-sm btn-primary text-uppercase fw-bold">Daha Fazla Yorum Göster</button>';
+          liste.appendChild(d);
+        }
+        sondakiler.forEach(function (c) { liste.appendChild(c); });
+      }
+    } catch (e) {
+      // sessizce geç: sayfanın geri kalanı etkilenmesin
+    } finally {
+      calisiyor = false;
+      var alan = document.getElementById("product-comments");
+      if (gozlemci && alan) gozlemci.observe(alan, { childList: true, subtree: true });
+    }
+  }
+
   function basla() {
     var alan = document.getElementById("product-comments");
     var kod = urunKodu();
@@ -126,10 +258,27 @@
     fetch(SUNUCU + "/site-yorumlari?kod=" + encodeURIComponent(kod))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d || !d.ozet || !d.ozet.adet) return;
-        VERI = d;
+        if (!d || !d.yorumlar || !d.yorumlar.length) return;
+        VERI = d.yorumlar.map(function (y) {
+          return { ad: y.ad || "", puan: Math.max(0, Math.min(5, +y.puan || 0)), metin: y.metin || "", zaman: zamanOku(y.tarih), resimler: y.resimler || [] };
+        });
+        stil();
+        sekmeGuncelle();
+        alan.addEventListener("click", function (e) {
+          var f = e.target.closest ? e.target.closest(".ycsy-foto") : null;
+          if (f) { buyut(f.getAttribute("data-src")); return; }
+          var m = e.target.closest ? e.target.closest(".ycsy-daha button") : null;
+          if (m) { goster += SAYFA; yerlestir(); }
+        });
+        if (window.MutationObserver) {
+          gozlemci = new MutationObserver(function () {
+            if (calisiyor) return;
+            clearTimeout(zaman);
+            zaman = setTimeout(yerlestir, 30);
+          });
+        }
         yerlestir();
-        if (window.MutationObserver) new MutationObserver(yerlestir).observe(alan, { childList: true });
+        if (gozlemci && !calisiyor) gozlemci.observe(alan, { childList: true, subtree: true });
       })
       .catch(function () {});
   }
