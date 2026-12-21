@@ -386,7 +386,7 @@ async function yorumYukle(){
 function tumYorumlar(){
   const out=[]; if(!YV) return out;
   for(const [kaynak,k] of Object.entries(YV.kaynaklar||{})){ const on=(YK[kaynak]||{}).resim||"";
-    for(const r of (k.y||[])) out.push({anahtar:kaynak+":"+r[0], kaynak, kaynakAd:(YK[kaynak]||{}).ad||kaynak, model:r[1], urun:(k.urunler||{})[r[1]]||r[1], puan:r[2], metin:r[3], tarih:r[4], resimler:(r[5]||[]).map(u=>/^https?:/.test(u)?u:on+u), durum:YD[kaynak+":"+r[0]]||"bekliyor", ad:r[6]||"", sadecePuan:!String(r[3]||"").trim()&&!(r[5]||[]).length}); }
+    for(const r of (k.y||[])) out.push({anahtar:kaynak+":"+r[0], kaynak, kaynakAd:(YK[kaynak]||{}).ad||kaynak, model:r[1], urun:(k.urunler||{})[r[1]]||r[1], puan:r[2], metin:r[3], tarih:r[4], resimler:(r[5]||[]).map(u=>(/^https?:/.test(u)?u:on+u).replace(/(images\.hepsiburada\.net\/usercontents\/)s\/(\d+)\/[^/]+\//,"$1usercontentimages_$2/")), durum:YD[kaynak+":"+r[0]]||"bekliyor", ad:r[6]||"", sadecePuan:!String(r[3]||"").trim()&&!(r[5]||[]).length}); }
   return out.sort((a,b)=>String(b.tarih).localeCompare(String(a.tarih)));
 }
 function yorumSayac(){ const n=tumYorumlar().filter(y=>y.durum==="bekliyor").length; const el=$("n-yorumlar"); if(el) el.textContent=YV?n:"–"; }
