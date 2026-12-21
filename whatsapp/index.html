@@ -371,7 +371,7 @@ async function gelenAktar(){
   let j; try{ j=JSON.parse(t); }catch(e){ toast("Gelen yorum paketi okunamadı."); return; }
   yFiltre="bekliyor"; yGelen=`<span class="spin"></span> ${esc(PY_AD[j.kaynak]||j.kaynak)} yorumları sunucuya aktarılıyor…`; sekme("yorumlar");
   try{ const r=await api("/yorum-ekle",{method:"POST",body:{kaynak:j.kaynak,y:j.y,urunler:j.urunler||{}}});
-    yGelen=`<b>${esc(PY_AD[j.kaynak]||j.kaynak)}:</b> ${j.y.filter(r=>r[3]||(r[5]||[]).length).length} yorum okundu, <b>${r.yeni} yeni yorum</b> onayınıza düştü.`+(r.yeniPuan?` Ayrıca ${r.yeniPuan} yazısız puan ortalamaya eklendi.`:"")+(r.eslesmeyen?` ${r.eslesmeyen} ürünün barkodu sitede bulunamadı; bu ürünlerin yorumları onaylansa da sitede görünmez.`:"");
+    yGelen=`<b>${esc(PY_AD[j.kaynak]||j.kaynak)}:</b> ${j.y.filter(r=>r[3]||(r[5]||[]).length).length} yorum okundu, <b>${r.yeni} yeni yorum</b> onayınıza düştü.`+(r.yeniPuan?` Ayrıca ${r.yeniPuan} yazısız puan onayınıza düştü.`:"")+(r.eslesmeyen?` ${r.eslesmeyen} ürünün barkodu sitede bulunamadı; bu ürünlerin yorumları onaylansa da sitede görünmez.`:"");
     YV=null; yorumYukle(); }
   catch(e){ ss.set("ycs-gelen",t); yGelen="Aktarılamadı: "+esc(e.message)+" — sayfayı yenileyip tekrar deneyin."; yorumlarCiz(); }
 }
@@ -389,12 +389,12 @@ function tumYorumlar(){
     for(const r of (k.y||[])) out.push({anahtar:kaynak+":"+r[0], kaynak, kaynakAd:(YK[kaynak]||{}).ad||kaynak, model:r[1], urun:(k.urunler||{})[r[1]]||r[1], puan:r[2], metin:r[3], tarih:r[4], resimler:(r[5]||[]).map(u=>/^https?:/.test(u)?u:on+u), durum:YD[kaynak+":"+r[0]]||"bekliyor", ad:r[6]||"", sadecePuan:!String(r[3]||"").trim()&&!(r[5]||[]).length}); }
   return out.sort((a,b)=>String(b.tarih).localeCompare(String(a.tarih)));
 }
-function yorumSayac(){ const n=tumYorumlar().filter(y=>y.durum==="bekliyor"&&!y.sadecePuan).length; const el=$("n-yorumlar"); if(el) el.textContent=YV?n:"–"; }
+function yorumSayac(){ const n=tumYorumlar().filter(y=>y.durum==="bekliyor").length; const el=$("n-yorumlar"); if(el) el.textContent=YV?n:"–"; }
 function yildiz(p){ return "★★★★★".slice(0,p)+"☆☆☆☆☆".slice(0,5-p); }
 function yorumlarCiz(){
   const P=$("yorumPanel");
   if(!YV){ P.innerHTML=`<div class="empty"><span class="spin"></span> Yorumlar yükleniyor…</div>`; yorumYukle(); return; }
-  const tum=tumYorumlar(), puanli=tum.filter(y=>y.sadecePuan&&y.puan>0), hepsi=tum.filter(y=>!y.sadecePuan), say=d=>hepsi.filter(y=>y.durum===d).length;
+  const tum=tumYorumlar(), puanli=tum.filter(y=>y.sadecePuan&&y.puan>0), hepsi=tum, say=d=>hepsi.filter(y=>y.durum===d).length;
   const ak=bekleyenAktarim();
   const q=kucuk(yAra);
   const liste=hepsi.filter(y=>y.durum===yFiltre&&(!q||kucuk(y.urun+" "+y.model+" "+y.metin).includes(q)));
@@ -414,7 +414,7 @@ function yorumlarCiz(){
     </div>
   </details>
   ${ak?`<div class="note info" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span><b>${ak.j.y.length}</b> ${esc((YK[ak.j.kaynak]||{}).ad||ak.j.kaynak)} yorumu bu tarayıcıda aktarılmayı bekliyor.</span><button class="btn main" id="yAktar">Sunucuya aktar</button></div>`:""}
-  ${puanli.length?`<p class="note info">${puanli.length} değerlendirmede sadece yıldız verilmiş, yazı yok. Bunlar kart olarak görünmez; onay beklemeden sitedeki <b>yıldız ortalamasına</b> ve <b>“Yorumlar (N)” sayısına</b> eklenir.</p>`:""}
+  ${puanli.length?`<p class="note info">${puanli.length} değerlendirmede sadece yıldız verilmiş, yazı yok. Bunları onaylarsanız sitede kart olarak görünmez; sadece <b>yıldız ortalamasına</b> ve <b>“Yorumlar (N)” sayısına</b> eklenir.</p>`:""}
   <p class="note">Onayladığınız yorumlar sitedeki ürün sayfasında, T-Soft yorumlarıyla aynı listede ve aynı görünümde çıkar: gizlenmiş isim (ör. K*** Y***), puan, tarih ve “Kullanıcı ürünü satın aldı.” etiketi. Pazaryeri adı yazılmaz. Yönetmelik gereği yorumların olumlu-olumsuz ayrımı yapılmadan yayınlanması beklenir. Küfür, kişisel bilgi ya da ürünle ilgisiz içerik gizlenebilir.</p>
   <div class="ysec">
     <button class="btn${yFiltre==="bekliyor"?" on":""}" data-yf="bekliyor">Bekleyen (${say("bekliyor")})</button>
@@ -427,7 +427,7 @@ function yorumlarCiz(){
     <article class="card" data-y="${esc(y.anahtar)}">
       <div class="row1"><span class="stars" aria-label="${y.puan} yıldız">${yildiz(y.puan)}</span><b>${esc(y.ad||"Müşteri")}</b><span class="chip src">${esc(y.kaynakAd)}</span><span class="meta">${esc(new Date(trZaman(y.tarih)||Date.now()).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}))}</span></div>
       <div class="meta"><b style="color:var(--fg)">${esc(y.urun)}</b> · ${esc(y.model)}</div>
-      ${y.metin?`<div>${esc(y.metin)}</div>`:`<div class="meta">Sadece puan verilmiş, yorum yazılmamış.</div>`}
+      ${y.metin?`<div>${esc(y.metin)}</div>`:`<div class="meta">Sadece puan verilmiş, yorum yazılmamış. Onaylanırsa sitede kart olarak görünmez, ortalamaya ve sayıya eklenir.</div>`}
       ${y.resimler.length?`<div class="ythumbs">${y.resimler.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Müşteri fotoğrafı" loading="lazy"></a>`).join("")}</div>`:""}
       <div class="act">${y.durum!=="onay"?`<button class="btn wa" data-yd="onay">Yayınla</button>`:""}${y.durum!=="gizli"?`<button class="btn" data-yd="gizli">Gizle</button>`:""}${y.durum!=="bekliyor"?`<button class="btn link" data-yd="bekliyor">Beklemeye al</button>`:""}</div>
     </article>`).join("")||`<div class="empty">${hepsi.length?"Bu listede yorum yok.":"Henüz yorum aktarılmadı."}</div>`}</div>
