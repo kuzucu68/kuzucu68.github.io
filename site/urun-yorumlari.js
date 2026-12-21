@@ -6,7 +6,7 @@
   var SUNUCU = "https://ycs-whatsapp.kzcu68.workers.dev";
   var SAYFA = 10;
 
-  var VERI = null, goster = SAYFA, gozlemci = null, calisiyor = false, zaman = null;
+  var PUAN = { adet: 0, toplam: 0 }, VERI = null, goster = SAYFA, gozlemci = null, calisiyor = false, zaman = null;
 
   function urunKodu() {
     try {
@@ -179,7 +179,7 @@
     [].forEach.call(document.querySelectorAll('a[href="#product-comments"]'), function (a) {
       if (a.children.length) return;
       if (a.getAttribute("data-ycs-yerli") == null) a.setAttribute("data-ycs-yerli", +((a.textContent.match(/\((\d+)\)/) || [])[1] || 0));
-      a.textContent = "Yorumlar (" + (+a.getAttribute("data-ycs-yerli") + VERI.length) + ")";
+      a.textContent = "Yorumlar (" + (+a.getAttribute("data-ycs-yerli") + VERI.length + PUAN.adet) + ")";
     });
   }
   // Ürün başlığı altındaki (temada gizli) özet
@@ -218,7 +218,7 @@
       var toplam = 0;
       bizim.forEach(function (y) { toplam += y.puan; });
 
-      var ozet = basligiGuncelle(kok, { adet: bizim.length, toplam: toplam });
+      var ozet = basligiGuncelle(kok, { adet: bizim.length + (aranan ? 0 : PUAN.adet), toplam: toplam + (aranan ? 0 : PUAN.toplam) });
       if (ozet) digerSayaclar(ozet);
 
       if (bizim.length) {
@@ -284,7 +284,9 @@
     fetch(SUNUCU + "/site-yorumlari?kod=" + encodeURIComponent(kod))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d || !d.yorumlar || !d.yorumlar.length) return;
+        if (!d || !d.yorumlar) return;
+        PUAN = { adet: +(d.ozet && d.ozet.puanAdet) || 0, toplam: +(d.ozet && d.ozet.puanToplam) || 0 };
+        if (!d.yorumlar.length && !PUAN.adet) return;
         VERI = d.yorumlar.map(function (y) {
           return { id: y.id || "", ad: y.ad || "", puan: Math.max(0, Math.min(5, +y.puan || 0)), metin: y.metin || "", zaman: zamanOku(y.tarih), resimler: y.resimler || [], begen: +y.begen || 0, begenme: +y.begenme || 0 };
         });
