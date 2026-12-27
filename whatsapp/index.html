@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.7 — YCS Panel renkleri */
+/* WhatsApp Merkezi v1.8 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -59,7 +59,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
 .err{color:#c0392b;font-size:.92rem;margin:0;min-height:1.2em}
 .login{max-width:420px;margin:8vh auto 0}
 label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
-input[type=text],input[type=password],input[type=url],input[type=number],select{font:500 1rem var(--f);padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+input[type=text],input[type=password],input[type=url],input[type=number],input[type=date],select{font:500 1rem var(--f);padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0;display:grid;gap:6px}
 legend{font-weight:700;padding:0 6px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px}
@@ -82,7 +82,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.7</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.8</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
@@ -153,12 +153,13 @@ async function api(yol,opt={}){
   const r=await fetch(sunucu()+yol,{method:opt.method||"GET",headers:{"X-Panel-Sifre":sifre,...(opt.body?{"Content-Type":"application/json"}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
   let j=null; try{ j=await r.json(); }catch(e){}
   if(!r.ok){ const e=new Error((j&&j.hata)||("Sunucu hatası (HTTP "+r.status+")")); e.durum=r.status; throw e; }
+  if(yol==="/ayarlar"&&j&&j.kupon!=null){ const b=String(j.kupon).split("|"); j.kupon=b[0].trim(); j.kuponTarih=/^\d{4}-\d\d-\d\d$/.test(b[1]||"")?b[1]:""; } // sunucuda "KOD|tarih" olarak durur
   return j;
 }
 const kucuk=s=>String(s||"").toLocaleLowerCase("tr-TR");
 function guzelAd(s){ return kucuk(s).replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr-TR")).trim(); }
 /* Hanım / Bey: yalnızca cinsiyeti belli isimlerde; emin olunmayan isimde (Deniz, Şafak, Seçkin…) ad soyad aynen kalır */
-const KADIN=new Set("ilknur ışıl ışılay ilayda inci iclal ikbal gülnaz gülsevim gülay gülistan hacere hafsa hamiyet helin hira kamile latife makbule mahmure mercan meryemnur mevlüde naile naime nazlıcan nazmiye necibe nefise neriman neşe nilsu oya öykü özden pelinsu perran rahşan rengin rezzan sabahat sevde sevgül seyyide sultan sıla şahika şeniz şennur tenzile türkan ülkü yaren yasemen yüsra zeynepnur ziynet adile afife ahsen aleyna aliye alev arzu asel asiye aslı aslıhan asude asuman asya avniye ayfer aygül ayla aylin aynur ayşe ayşegül ayşen ayşenur ayten azize azra bahar banu başak bedia behiye belgin belma benan bengü beren berfin berna beril berrin beste beyza binnur birgül birsen buket burcu buse büşra canan cansu cemile cennet ceren ceyda ceylan çiğdem çiler damla defne demet didem dilan dilara dilek döne duygu duru ebru ece ecem eda edanur ela elanur elif elnaz emel emine emsal ergül esin esma esra eylül ezgi fadime fahriye fatma fatmagül fatmanur fatoş feride feriha feyza figen fikriye filiz firdevs funda gamze gizem gonca gönül gözde gül gülbahar gülben gülcan gülçin gülden güler gülfem gülhan gülizar gülnur gülperi gülsen gülseren gülsüm gülşah gülşen gülten güzin habibe hacer hafize hale halide halime hamide hande hanife handan hanım hatice hatun havva havvanur hayriye hazal hediye hilal huriye hülya hümeyra hürrem ipek irem irmak ırmak jale kadriye kader kübra kezban kevser lale lamia leman leyla liva maide medine mehtap melahat melek melike melis melisa meltem meral merve meryem mihriban mine miray mualla muazzez mukaddes münevver müberra müge müjde müjgan müzeyyen naciye nagihan nalan nazan nazife nazlı nebahat necla necmiye nehir nergis nermin neslihan nesrin nevin nezahat nida nigar nihal nilay nilgün nilüfer nimet nisa nisanur nur nuran nuray nurcan nurdan nurgül nursel nurseli nursen nurşen nurten özge özgenur özlem öznur pakize pelin pembe perihan pervin pınar rabia rahime rana raziye remziye reyhan rukiye ruken rüveyda saadet sabiha sabriye safiye sakine saliha saniye satı seda sedanur sedef seher selda selin selma selva semanur sema semiha semra sena senay senem serap seray serpil sevcan sevda sevgi sevil sevilay sevim sevinç seval sevtap sezen sezgi sıdıka sibel simge sinem solmaz songül suna sude suzan sümbül sümeyra sümeyye süheyla şadiye şebnem şefika şehnaz şenay şengül şerife şeyda şeyma şirin şule şükran tuba tuğba tuğçe tülay tülin tomris ulviye ümmühan ümran vesile vildan yasemin yeliz yeşim yeter yurdagül zahide zehra zekiye zeliha zerrin zeynep zübeyde zuhal züleyha zümrüt".split(" "));
+const KADIN=new Set("ilknur ışıl ışılay ilayda inci iclal ikbal gülnaz gülsevim gülay gülistan hacere hafsa hamiyet helin hira kamile latife makbule mahmure mercan meryemnur mevlüde naile naime nazlıcan nazmiye necibe nefise neriman neşe nilsu oya öykü özden pelinsu perran rahşan rengin rezzan sabahat sevde sevgül seyyide sultan sıla şahika şeniz şennur tenzile türkan ülkü yaren yasemen yüsra zeynepnur ziynet adile afife ahsen aleyna aliye alev arzu asel asiye aslı aslıhan asude asuman asya avniye ayfer aygül ayla aylin aynur ayşe ayşegül ayşen ayşenur ayten azize azra bahar banu başak bedia behiye belgin belma benan bengü beren berfin berna beril berrin beste betül beyza binnur birgül birsen buket burcu buse büşra canan cansu cemile cennet ceren ceyda ceylan çiğdem çiler damla defne demet didem dilan dilara dilek döne duygu duru ebru ece ecem eda edanur ela elanur elif elnaz emel emine emsal ergül esin esma esra eylül ezgi fadime fahriye fatma fatmagül fatmanur fatoş feride feriha feyza figen fikriye filiz firdevs funda gamze gizem gonca gönül gözde gül gülbahar gülben gülcan gülçin gülden güler gülfem gülhan gülizar gülnur gülperi gülsen gülseren gülsüm gülşah gülşen gülten güzin habibe hacer hafize hale halide halime hamide hande hanife handan hanım hatice hatun havva havvanur hayriye hazal hediye hilal huriye hülya hümeyra hürrem ipek irem irmak ırmak jale kadriye kader kübra kezban kevser lale lamia leman leyla liva maide medine mehtap melahat melek melike melis melisa meltem meral merve meryem mihriban mine miray mualla muazzez mukaddes münevver müberra müge müjde müjgan müzeyyen naciye nagihan nalan nazan nazife nazlı nebahat necla necmiye nehir nergis nermin neslihan nesrin nevin nezahat nida nigar nihal nilay nilgün nilüfer nimet nisa nisanur nur nuran nuray nurcan nurdan nurgül nursel nurseli nursen nurşen nurten özge özgenur özlem öznur pakize pelin pembe perihan pervin pınar rabia rahime rana raziye remziye reyhan rukiye ruken rüveyda saadet sabiha sabriye safiye sakine saliha saniye satı seda sedanur sedef seher selda selin selma selva semanur sema semiha semra sena senay senem serap seray serpil sevcan sevda sevgi sevil sevilay sevim sevinç seval sevtap sezen sezgi sıdıka sibel simge sinem solmaz songül suna sude suzan sümbül sümeyra sümeyye süheyla şadiye şebnem şefika şehnaz şenay şengül şerife şeyda şeyma şirin şule şükran tuba tuğba tuğçe tülay tülin tomris ulviye ümmühan ümran vesile vildan yasemin yeliz yeşim yeter yurdagül zahide zehra zekiye zeliha zerrin zeynep zübeyde zuhal züleyha zümrüt".split(" "));
 const ERKEK=new Set("abdullah abdurrahman abdülkadir adem adnan ahmet akif akın alper alperen ali alican altan anıl arda arif aslan atakan atilla ayhan aykut aytaç aziz bahadır bahattin baki baran barış batuhan bayram bedirhan bekir berat berk berkay berke bilal birol bora boran buğra bulut burak burhan bünyamin cafer cahit can caner celal cem cemal cemalettin cemil cenk cengiz coşkun cuma cüneyt çağatay çağlar çağrı çetin davut doğan doğukan durmuş dursun efe ekrem emin emir emirhan emrah emre ender engin enes enver eray ercan erdal erdem erdinç eren erhan erkan erman erol ersin ertan ertuğrul eyüp fahri faruk fatih fehmi ferhat ferit fevzi fikri furkan fuat galip gazi gökhan gürkan hacı hakan hakkı halil halit haluk hamit hamza harun hasan haydar hayri hüseyin hüsnü hadi ibrahim idris ihsan ilhan ilker ilyas irfan isa ishak ismail kaan kadir kağan kamil kazım kemal kenan kerem kerim koray korhan köksal kutay kürşat levent mahir mahmut mazlum mehmet melih mert mesut mete metehan metin mevlüt mikail muhammed muhammet muhittin muharrem murat musa mustafa mücahit mümin mustafacan nail namık nazım necati necip necmettin nihat niyazi nizamettin nurettin nuri oğuz oğuzhan okan oktay onur orhan orkun osman ozan ömer önder özkan polat rahmi ramazan rasim recep refik remzi resul rıdvan rıfat rıza rüstem sabri sadık sait salih salim sami samet savaş sedat sefa selahattin selçuk selim semih serdar serhat serkan sertaç sezai sinan soner suat süleyman şaban şahin şakir şenol şeref şevket şükrü tahir tahsin talha tamer taner tarık tarkan tayfun taylan tayyip temel tevfik timur tolga tuncay tunahan turan turgay turgut turhan uğur ufuk utku ünal vahit vedat veli veysel volkan yakup yalçın yasin yavuz yiğit yılmaz yunus yusuf yücel zafer zeki ziya".split(" "));
 function hitap(ad,soyad){
   const w=guzelAd(ad).split(/\s+/).filter(Boolean), cins=x=>KADIN.has(kucuk(x))?" Hanım":ERKEK.has(kucuk(x))?" Bey":"";
@@ -187,6 +188,12 @@ function trZaman(s){
 function once(t){ if(!t) return ""; const fark=Date.now()-t, dk=Math.round(fark/60000);
   if(dk<1) return "az önce"; if(dk<60) return dk+" dk önce"; const sa=Math.round(dk/60); if(sa<24) return sa+" saat önce"; const g=Math.round(sa/24); return g===1?"dün":g+" gün önce"; }
 function saat(t){ return new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
+const AYLAR=["Ocak'a","Şubat'a","Mart'a","Nisan'a","Mayıs'a","Haziran'a","Temmuz'a","Ağustos'a","Eylül'e","Ekim'e","Kasım'a","Aralık'a"];
+function kuponTarihYazi(){ const t=(AYAR&&AYAR.kuponTarih||"").split("-"); return t.length===3?Number(t[2])+" "+AYLAR[t[1]-1]:""; }
+function kuponSorunu(){ const m=AYAR.sablonlar.sepet||"";
+  if(!AYAR.kupon&&/\{kupon\}/.test(m)) return "Önce kupon kodunu girin";
+  if(!AYAR.kuponTarih&&/\{kuponTarih\}/.test(m)) return "Önce kupon tarihini girin";
+  if(AYAR.kuponTarih&&/\{kupon\}/.test(m)&&Date.now()>Date.parse(AYAR.kuponTarih+"T23:59:59+03:00")) return "Kuponun süresi doldu"; return ""; }
 function urunYazi(liste){ const ad=liste.map(u=>u.ad+(u.varyant?" ("+u.varyant+")":"")).filter(Boolean);
   if(!ad.length) return "ürünleriniz"; if(ad.length===1) return ad[0]; if(ad.length===2) return ad[0]+" ve "+ad[1]; return ad[0]+" ve "+(ad.length-1)+" ürün daha"; }
 function doldur(sablon,v){
@@ -208,7 +215,6 @@ function siparisListeleri(){
   };
 }
 /* Ödemesi yarım kalan siparişler. Gönderildi bilgisi sunucuda "siparis" işaretiyle tutulur (tüm cihazlarda ortak). */
-const ODEME_SABLON="Merhaba {ad} 🌸\nYapay Çiçek Sitesi'nden yazıyoruz. {siparisNo} numaralı siparişiniz henüz tamamlanmadı ({urunler}).\nSiparişinizi sizin için hazırlamamızı ister misiniz?";
 let ODEME_IZ={}; try{ ODEME_IZ=JSON.parse(ls.get("ycs-wa-odeme")||"{}")||{}; }catch(e){}
 /* Ödeme hatırlatması gönderilen kişi sonra öderse "Yeni sipariş"te yine çıksın (bu cihazda) */
 function gonderildiMi(o,tur){ if(tur==="odeme") return o.gonderildi.siparis; if(tur==="siparis"&&o.gonderildi.siparis&&ODEME_IZ[o.id]) return null; return o.gonderildi[tur]; }
@@ -235,31 +241,32 @@ function sayaclar(){
 function tl(x){ const n=Number(x); return isNaN(n)?String(x)+" TL":n.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"; }
 function kartSiparis(o,tur){
   const tel=telefon(o.telefon), gon=gonderildiMi(o,tur);
-  const v={ad:hitap(o.ad,o.soyad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||""};
-  const metin=doldur(tur==="odeme"?ODEME_SABLON:AYAR.sablonlar[tur],v);
+  const v={ad:hitap(o.ad,o.soyad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi()};
+  const metin=doldur(AYAR.sablonlar[tur==="odeme"?"sepet":tur],v);
   const zaman=tur==="siparis"||tur==="odeme"?trZaman(o.olusturma):(trZaman(o.guncelleme)||trZaman(o.olusturma));
   const durumAd=(DURUMLAR.find(d=>d.id===o.durum)||{}).ad||"";
   const urunler=o.kalemler.map(k=>esc(k.ad)+(k.varyant?" <span class='meta'>("+esc(k.varyant)+")</span>":"")+(k.adet>1?" <b>×"+k.adet+"</b>":"")).join(" · ");
+  const kuponEksik=tur==="odeme"?kuponSorunu():"";
   const eksikTakip=tur==="kargo"&&!o.takipNo&&!o.takipLink;
   return `<article class="card${gon?" done":""}" data-tur="${tur}" data-k="${esc(o.id)}">
     <div class="row1"><span class="name">${esc(guzelAd(o.ad+" "+o.soyad))||"İsimsiz müşteri"}</span><span class="meta">#${esc(o.no)} · ${esc(once(zaman))}${o.sehir?" · "+esc(guzelAd(o.sehir)):""}</span>${durumAd?`<span class="chip">${esc(durumAd)}</span>`:""}${eksikTakip?`<span class="chip warn">Takip no yok</span>`:""}${tur==="odeme"&&o.tutar?`<span class="chip warn">${esc(tl(o.tutar))}</span>`:""}</div>
     <div class="items">${urunler||"<span class='meta'>Ürün bilgisi yok</span>"}</div>
     <textarea aria-label="Mesaj">${esc(metin)}</textarea>
-    <div class="act">${tel?`<button class="btn wa" data-gonder>${ikonWa()}WhatsApp'ta aç</button><span class="meta">${esc(telGoster(tel))}</span>`:`<button class="btn wa" disabled>${ikonWa()}Telefon yok</button><span class="chip warn">${o.telefon?"Telefon numarası geçersiz: "+esc(o.telefon):"Siparişte telefon yok"}</span>`}
+    <div class="act">${kuponEksik?`<button class="btn wa" disabled>${ikonWa()}${kuponEksik}</button><button class="btn link" data-git="ayarlar">Ayarlar</button>`:tel?`<button class="btn wa" data-gonder>${ikonWa()}WhatsApp'ta aç</button><span class="meta">${esc(telGoster(tel))}</span>`:`<button class="btn wa" disabled>${ikonWa()}Telefon yok</button><span class="chip warn">${o.telefon?"Telefon numarası geçersiz: "+esc(o.telefon):"Siparişte telefon yok"}</span>`}
     ${gon?`<span class="sent">✓ Gönderildi · ${esc(saat(gon))}</span><button class="btn link" data-geri>Geri al</button>`:`<button class="btn link" data-isaret>Gönderildi say</button>`}</div>
   </article>`;
 }
 function kartSepet(m){
   const tel=telefon(m.telefon), gon=m.gonderildi;
-  const v={ad:hitap(m.ad,m.soyad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunYazi(m.urunler),kupon:AYAR.kupon||"",siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
+  const v={ad:hitap(m.ad,m.soyad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunYazi(m.urunler),kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi(),siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
   const metin=doldur(AYAR.sablonlar.sepet,v);
-  const kuponEksik=!AYAR.kupon&&/\{kupon\}/.test(AYAR.sablonlar.sepet||"");
+  const kuponEksik=kuponSorunu();
   const urunler=m.urunler.map(u=>(u.link?`<a href="${esc(u.link)}" target="_blank" rel="noopener">${esc(u.ad)}</a>`:esc(u.ad))+(u.adet>1?" <b>×"+u.adet+"</b>":"")+(u.fiyat?" <span class='meta'>"+esc(u.fiyat)+" TL</span>":"")).join(" · ");
   return `<article class="card${gon?" done":""}" data-tur="sepet" data-k="${esc(m.id)}">
     <div class="row1"><span class="name">${esc(guzelAd(m.ad+" "+m.soyad))||"İsimsiz üye"}</span><span class="meta">sepet ${esc(once(trZaman(m.son)))}</span>${m.izin?`<span class="chip ok">İleti izni var</span>`:`<span class="chip warn">İleti izni yok</span>`}</div>
     <div class="items">${urunler}</div>
     <textarea aria-label="Mesaj">${esc(metin)}</textarea>
-    <div class="act">${kuponEksik?`<button class="btn wa" disabled>${ikonWa()}Önce kupon kodunu girin</button><button class="btn link" data-git="ayarlar">Ayarlar</button>`:tel?`<button class="btn wa" data-gonder>${ikonWa()}WhatsApp'ta aç</button><span class="meta">${esc(telGoster(tel))}</span>`:`<button class="btn wa" disabled>${ikonWa()}Telefon yok</button>`}
+    <div class="act">${kuponEksik?`<button class="btn wa" disabled>${ikonWa()}${kuponEksik}</button><button class="btn link" data-git="ayarlar">Ayarlar</button>`:tel?`<button class="btn wa" data-gonder>${ikonWa()}WhatsApp'ta aç</button><span class="meta">${esc(telGoster(tel))}</span>`:`<button class="btn wa" disabled>${ikonWa()}Telefon yok</button>`}
     ${gon?`<span class="sent">✓ Gönderildi · ${esc(saat(gon))}</span><button class="btn link" data-geri>Geri al</button>`:`<button class="btn link" data-isaret>Gönderildi say</button>`}</div>
   </article>`;
 }
@@ -288,11 +295,11 @@ function ciz(){
     let l=sepetListesi().filter(m=>(goster||!m.gonderildi)&&(!izinli||m.izin));
     const odeyen=new Set(odemeListesi().map(o=>telefon(o.telefon))), ayni=m=>odeyen.has(telefon(m.telefon)), yeni=m=>Date.now()-(trZaman(m.son)||0)<=7*864e5;
     l=l.sort((a,b)=>(trZaman(b.son)||0)-(trZaman(a.son)||0)); const tek=l.filter(m=>!ayni(m));
-    html=bolumler([["İleti izni var","kuponlu mesaj gönderebilirsiniz",tek.filter(m=>m.izin)],["İleti izni yok · son 7 gün","kupon ve reklam göndermeyin",tek.filter(m=>!m.izin&&yeni(m))],["İleti izni yok · daha eski","kupon ve reklam göndermeyin",tek.filter(m=>!m.izin&&!yeni(m))],["Ödemesi de yarım kalanlar","buradan değil, Yarım kalan ödeme sekmesinden yazın",l.filter(ayni)]],kartSepet);
+    html=bolumler([["İleti izni var","kuponlu mesaj gönderebilirsiniz",tek.filter(m=>m.izin)],["İleti izni yok · son 7 gün","reklam izni vermemişler",tek.filter(m=>!m.izin&&yeni(m))],["İleti izni yok · daha eski","reklam izni vermemişler",tek.filter(m=>!m.izin&&!yeni(m))],["Ödemesi de yarım kalanlar","buradan değil, Yarım kalan ödeme sekmesinden yazın",l.filter(ayni)]],kartSepet);
     if(!l.length) html=`<div class="empty">${izinli&&sepetListesi().some(m=>!m.izin&&!m.gonderildi)?"İleti izni olan üye kalmadı. İzni olmayanlar gizli.":"Gönderilecek sepet hatırlatması yok."}</div>`;
   } else if(aktif==="odeme"){
     const hepsi=odemeListesi(), l=hepsi.filter(o=>goster||!gonderildiMi(o,"odeme")), top=l.reduce((a,o)=>a+(Number(o.tutar)||0),0);
-    u.innerHTML=`<p class="note info">Siparişi oluşturup ödemeyi tamamlamayan müşteriler${l.length?": <b>"+l.length+" kişi, "+esc(tl(top))+"</b>":""}. Sonradan ödeyenler listeden kendiliğinden düşer, aynı kişi bir kez görünür. Mesaja indirim ya da kampanya eklemeyin.</p>`;
+    u.innerHTML=`<p class="note info">Siparişi oluşturup ödemeyi tamamlamayan müşteriler${l.length?": <b>"+l.length+" kişi, "+esc(tl(top))+"</b>":""}. Sonradan ödeyenler listeden kendiliğinden düşer, aynı kişi bir kez görünür. Mesaj, Ayarlar'daki sepet mesajıyla aynıdır.</p>`;
     const T=o=>Number(o.tutar)||0, iyi=l.filter(o=>!supheli(o));
     html=bolumler([["2.000 TL ve üzeri","önce bunları arayın",iyi.filter(o=>T(o)>=2000)],["600 – 2.000 TL","WhatsApp mesajı yeterli",iyi.filter(o=>T(o)>=600&&T(o)<2000)],["600 TL altı","kargo ücreti ağır gelmiş olabilir",iyi.filter(o=>T(o)<600)],["İsmi şüpheli","göndermeden önce kontrol edin",l.filter(supheli)]],o=>kartSiparis(o,"odeme"))||`<div class="empty">Mesaj bekleyen yarım kalan ödeme yok.</div>`;
   } else {
@@ -371,13 +378,15 @@ function ayarlarCiz(){
     <fieldset><legend>Hiç gösterilmeyecek durumlar</legend><p class="help">İptal, iade ve ödemesi tamamlanmamış siparişler. Bu siparişlere mesaj önerilmez.</p><div class="checks">${kutu("g",AYAR.gizliDurumlar||[])}</div></fieldset>
     <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <label class="f">Sepet hatırlatma kupon kodu<input type="text" id="aKupon" value="${esc(AYAR.kupon||"")}" placeholder="örn. SEPET5" autocomplete="off"></label>
+      <label class="f">Kupon geçerlilik tarihi (son gün)<input type="date" id="aTarih" value="${esc(AYAR.kuponTarih||"")}"></label>
       <label class="f">Kargoya verildikten (veya teslimden) kaç gün sonra yorum istensin<input type="number" id="aGun" min="0" max="14" value="${esc(AYAR.yorumBekleGun)}"></label>
     </div>
-    <p class="help">Mesajlarda kullanabilecekleriniz: <code>{ad}</code> <code>{soyad}</code> <code>{siparisNo}</code> <code>{urunler}</code> <code>{kargoFirma}</code> <code>{takipNo}</code> <code>{takipLink}</code> <code>{kupon}</code> <code>{tutar}</code>. Boş kalan satırlar mesajdan otomatik silinir.</p>
+    <p class="help">Bu tarih yalnızca mesajdaki yazıyı değiştirir. Kuponu gerçekten uzatmak için T-Soft'ta kampanyanın ve kodun bitiş tarihini de değiştirin.</p>
+    <p class="help">Mesajlarda kullanabilecekleriniz: <code>{ad}</code> <code>{soyad}</code> <code>{siparisNo}</code> <code>{urunler}</code> <code>{kargoFirma}</code> <code>{takipNo}</code> <code>{takipLink}</code> <code>{kupon}</code> <code>{kuponTarih}</code> <code>{tutar}</code>. Boş kalan satırlar mesajdan otomatik silinir.</p>
     <label class="f">Yeni sipariş mesajı<textarea id="sSiparis">${esc(S.siparis)}</textarea></label>
     <label class="f">Kargo mesajı<textarea id="sKargo">${esc(S.kargo)}</textarea></label>
     <label class="f">Yorum isteme mesajı<textarea id="sYorum">${esc(S.yorum)}</textarea></label>
-    <label class="f">Sepet hatırlatma mesajı<textarea id="sSepet">${esc(S.sepet)}</textarea></label>
+    <label class="f">Sepet hatırlatma ve yarım kalan ödeme mesajı<textarea id="sSepet">${esc(S.sepet)}</textarea></label>
     <div class="act"><button class="btn main" type="submit">Kaydet</button><span class="err" id="aErr"></span></div>
   </form>
   <section class="card">
@@ -390,7 +399,7 @@ function ayarlarCiz(){
   </section>`;
   $("af").addEventListener("submit",async e=>{
     e.preventDefault(); const sec=n=>[...P.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
-    const body={kargoDurumlari:sec("k"),teslimDurumlari:sec("t"),gizliDurumlar:sec("g"),kupon:$("aKupon").value.trim(),yorumBekleGun:Number($("aGun").value)||0,
+    const body={kargoDurumlari:sec("k"),teslimDurumlari:sec("t"),gizliDurumlar:sec("g"),kupon:$("aKupon").value.replace(/\|/g,"").trim()+($("aTarih").value?"|"+$("aTarih").value:""),yorumBekleGun:Number($("aGun").value)||0,
       sablonlar:{siparis:$("sSiparis").value,kargo:$("sKargo").value,yorum:$("sYorum").value,sepet:$("sSepet").value}};
     try{ AYAR=await api("/ayarlar",{method:"POST",body}); toast("Ayarlar kaydedildi."); ciz(); yukle(); }
     catch(x){ $("aErr").textContent=x.message; }
