@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.6 — YCS Panel renkleri */
+/* WhatsApp Merkezi v1.7 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -82,7 +82,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.6</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.7</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
@@ -157,6 +157,15 @@ async function api(yol,opt={}){
 }
 const kucuk=s=>String(s||"").toLocaleLowerCase("tr-TR");
 function guzelAd(s){ return kucuk(s).replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr-TR")).trim(); }
+/* Hanım / Bey: yalnızca cinsiyeti belli isimlerde; emin olunmayan isimde (Deniz, Şafak, Seçkin…) ad soyad aynen kalır */
+const KADIN=new Set("ilknur ışıl ışılay ilayda inci iclal ikbal gülnaz gülsevim gülay gülistan hacere hafsa hamiyet helin hira kamile latife makbule mahmure mercan meryemnur mevlüde naile naime nazlıcan nazmiye necibe nefise neriman neşe nilsu oya öykü özden pelinsu perran rahşan rengin rezzan sabahat sevde sevgül seyyide sultan sıla şahika şeniz şennur tenzile türkan ülkü yaren yasemen yüsra zeynepnur ziynet adile afife ahsen aleyna aliye alev arzu asel asiye aslı aslıhan asude asuman asya avniye ayfer aygül ayla aylin aynur ayşe ayşegül ayşen ayşenur ayten azize azra bahar banu başak bedia behiye belgin belma benan bengü beren berfin berna beril berrin beste beyza binnur birgül birsen buket burcu buse büşra canan cansu cemile cennet ceren ceyda ceylan çiğdem çiler damla defne demet didem dilan dilara dilek döne duygu duru ebru ece ecem eda edanur ela elanur elif elnaz emel emine emsal ergül esin esma esra eylül ezgi fadime fahriye fatma fatmagül fatmanur fatoş feride feriha feyza figen fikriye filiz firdevs funda gamze gizem gonca gönül gözde gül gülbahar gülben gülcan gülçin gülden güler gülfem gülhan gülizar gülnur gülperi gülsen gülseren gülsüm gülşah gülşen gülten güzin habibe hacer hafize hale halide halime hamide hande hanife handan hanım hatice hatun havva havvanur hayriye hazal hediye hilal huriye hülya hümeyra hürrem ipek irem irmak ırmak jale kadriye kader kübra kezban kevser lale lamia leman leyla liva maide medine mehtap melahat melek melike melis melisa meltem meral merve meryem mihriban mine miray mualla muazzez mukaddes münevver müberra müge müjde müjgan müzeyyen naciye nagihan nalan nazan nazife nazlı nebahat necla necmiye nehir nergis nermin neslihan nesrin nevin nezahat nida nigar nihal nilay nilgün nilüfer nimet nisa nisanur nur nuran nuray nurcan nurdan nurgül nursel nurseli nursen nurşen nurten özge özgenur özlem öznur pakize pelin pembe perihan pervin pınar rabia rahime rana raziye remziye reyhan rukiye ruken rüveyda saadet sabiha sabriye safiye sakine saliha saniye satı seda sedanur sedef seher selda selin selma selva semanur sema semiha semra sena senay senem serap seray serpil sevcan sevda sevgi sevil sevilay sevim sevinç seval sevtap sezen sezgi sıdıka sibel simge sinem solmaz songül suna sude suzan sümbül sümeyra sümeyye süheyla şadiye şebnem şefika şehnaz şenay şengül şerife şeyda şeyma şirin şule şükran tuba tuğba tuğçe tülay tülin tomris ulviye ümmühan ümran vesile vildan yasemin yeliz yeşim yeter yurdagül zahide zehra zekiye zeliha zerrin zeynep zübeyde zuhal züleyha zümrüt".split(" "));
+const ERKEK=new Set("abdullah abdurrahman abdülkadir adem adnan ahmet akif akın alper alperen ali alican altan anıl arda arif aslan atakan atilla ayhan aykut aytaç aziz bahadır bahattin baki baran barış batuhan bayram bedirhan bekir berat berk berkay berke bilal birol bora boran buğra bulut burak burhan bünyamin cafer cahit can caner celal cem cemal cemalettin cemil cenk cengiz coşkun cuma cüneyt çağatay çağlar çağrı çetin davut doğan doğukan durmuş dursun efe ekrem emin emir emirhan emrah emre ender engin enes enver eray ercan erdal erdem erdinç eren erhan erkan erman erol ersin ertan ertuğrul eyüp fahri faruk fatih fehmi ferhat ferit fevzi fikri furkan fuat galip gazi gökhan gürkan hacı hakan hakkı halil halit haluk hamit hamza harun hasan haydar hayri hüseyin hüsnü hadi ibrahim idris ihsan ilhan ilker ilyas irfan isa ishak ismail kaan kadir kağan kamil kazım kemal kenan kerem kerim koray korhan köksal kutay kürşat levent mahir mahmut mazlum mehmet melih mert mesut mete metehan metin mevlüt mikail muhammed muhammet muhittin muharrem murat musa mustafa mücahit mümin mustafacan nail namık nazım necati necip necmettin nihat niyazi nizamettin nurettin nuri oğuz oğuzhan okan oktay onur orhan orkun osman ozan ömer önder özkan polat rahmi ramazan rasim recep refik remzi resul rıdvan rıfat rıza rüstem sabri sadık sait salih salim sami samet savaş sedat sefa selahattin selçuk selim semih serdar serhat serkan sertaç sezai sinan soner suat süleyman şaban şahin şakir şenol şeref şevket şükrü tahir tahsin talha tamer taner tarık tarkan tayfun taylan tayyip temel tevfik timur tolga tuncay tunahan turan turgay turgut turhan uğur ufuk utku ünal vahit vedat veli veysel volkan yakup yalçın yasin yavuz yiğit yılmaz yunus yusuf yücel zafer zeki ziya".split(" "));
+function hitap(ad,soyad){
+  const w=guzelAd(ad).split(/\s+/).filter(Boolean), cins=x=>KADIN.has(kucuk(x))?" Hanım":ERKEK.has(kucuk(x))?" Bey":"";
+  const c=w.length?cins(w[0]):""; if(!c) return guzelAd(ad);
+  const iki=w[1]&&(w.length>2||String(soyad||"").trim())&&cins(w[1])===c;
+  return w[0]+(iki?" "+w[1]:"")+c;
+}
 function telefon(t){
   let d=String(t||"").replace(/\D/g,"");
   if(d.startsWith("00")) d=d.slice(2);
@@ -199,7 +208,7 @@ function siparisListeleri(){
   };
 }
 /* Ödemesi yarım kalan siparişler. Gönderildi bilgisi sunucuda "siparis" işaretiyle tutulur (tüm cihazlarda ortak). */
-const ODEME_SABLON="Merhaba {ad}, Yapay Çiçek Sitesi'nden yazıyoruz 🌸\n{siparisNo} numaralı siparişinizin ödemesi tamamlanmamış görünüyor ({urunler}).\nÖdemede takıldığınız bir yer olduysa bu mesaja yazın, yardımcı olalım.";
+const ODEME_SABLON="Merhaba {ad} 🌸\nYapay Çiçek Sitesi'nden yazıyoruz. {siparisNo} numaralı siparişiniz henüz tamamlanmadı ({urunler}).\nSiparişinizi sizin için hazırlamamızı ister misiniz?";
 let ODEME_IZ={}; try{ ODEME_IZ=JSON.parse(ls.get("ycs-wa-odeme")||"{}")||{}; }catch(e){}
 /* Ödeme hatırlatması gönderilen kişi sonra öderse "Yeni sipariş"te yine çıksın (bu cihazda) */
 function gonderildiMi(o,tur){ if(tur==="odeme") return o.gonderildi.siparis; if(tur==="siparis"&&o.gonderildi.siparis&&ODEME_IZ[o.id]) return null; return o.gonderildi[tur]; }
@@ -226,7 +235,7 @@ function sayaclar(){
 function tl(x){ const n=Number(x); return isNaN(n)?String(x)+" TL":n.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"; }
 function kartSiparis(o,tur){
   const tel=telefon(o.telefon), gon=gonderildiMi(o,tur);
-  const v={ad:guzelAd(o.ad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||""};
+  const v={ad:hitap(o.ad,o.soyad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||""};
   const metin=doldur(tur==="odeme"?ODEME_SABLON:AYAR.sablonlar[tur],v);
   const zaman=tur==="siparis"||tur==="odeme"?trZaman(o.olusturma):(trZaman(o.guncelleme)||trZaman(o.olusturma));
   const durumAd=(DURUMLAR.find(d=>d.id===o.durum)||{}).ad||"";
@@ -242,7 +251,7 @@ function kartSiparis(o,tur){
 }
 function kartSepet(m){
   const tel=telefon(m.telefon), gon=m.gonderildi;
-  const v={ad:guzelAd(m.ad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunYazi(m.urunler),kupon:AYAR.kupon||"",siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
+  const v={ad:hitap(m.ad,m.soyad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunYazi(m.urunler),kupon:AYAR.kupon||"",siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
   const metin=doldur(AYAR.sablonlar.sepet,v);
   const kuponEksik=!AYAR.kupon&&/\{kupon\}/.test(AYAR.sablonlar.sepet||"");
   const urunler=m.urunler.map(u=>(u.link?`<a href="${esc(u.link)}" target="_blank" rel="noopener">${esc(u.ad)}</a>`:esc(u.ad))+(u.adet>1?" <b>×"+u.adet+"</b>":"")+(u.fiyat?" <span class='meta'>"+esc(u.fiyat)+" TL</span>":"")).join(" · ");
