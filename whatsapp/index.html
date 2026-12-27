@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.9 — YCS Panel renkleri */
+/* WhatsApp Merkezi v2.0 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -82,7 +82,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.9</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v2.0</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
@@ -194,6 +194,15 @@ function kuponSorunu(){ const m=AYAR.sablonlar.sepet||"";
   if(!AYAR.kupon&&/\{kupon\}/.test(m)) return "Önce kupon kodunu girin";
   if(!AYAR.kuponTarih&&/\{kuponTarih\}/.test(m)) return "Önce kupon tarihini girin";
   if(AYAR.kuponTarih&&/\{kupon\}/.test(m)&&Date.now()>Date.parse(AYAR.kuponTarih+"T23:59:59+03:00")) return "Kuponun süresi doldu"; return ""; }
+/* Ürün linki: önce üye sepetlerinden, yoksa urunler.txt listesinden; bulunamazsa sepet sayfası */
+const SITE="www.yapayciceksitesi.com", URUN_YOL=new Map();
+const urunKod=s=>kucuk(s).replace(/[çğıöşüâîû]/g,c=>({"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"}[c])).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+fetch("urunler.txt").then(r=>r.ok?r.text():"").then(t=>{ for(const l of t.split("\n")){ const [k,y]=l.trim().split(" "); if(k) URUN_YOL.set(y?k:k.replace(/-\d+$/,""),"yapay-cicek-sitesi-"+(y||k)); } if(AYAR&&aktif!=="ayarlar"&&aktif!=="yorumlar") ciz(); }).catch(()=>{});
+function alisverisLink(l){ if(l.length!==1) return SITE+"/sepet"; const k=urunKod(l[0].ad);
+  for(const m of SEPET) for(const u of m.urunler) if(u.link&&urunKod(u.ad)===k) return u.link;
+  return URUN_YOL.has(k)?"https://"+SITE+"/"+URUN_YOL.get(k):SITE+"/sepet"; }
+/* Sepet mesajında müşteri ne eklediğini görsün: 4 ürüne kadar hepsinin adı */
+function urunAdlari(l){ const a=l.map(u=>u.ad).filter(Boolean); if(a.length<3) return urunYazi(l); if(a.length<5) return a.slice(0,-1).join(", ")+" ve "+a[a.length-1]; return a.slice(0,3).join(", ")+" ve "+(a.length-3)+" ürün daha"; }
 function urunYazi(liste){ const ad=liste.map(u=>u.ad+(u.varyant?" ("+u.varyant+")":"")).filter(Boolean);
   if(!ad.length) return "ürünleriniz"; if(ad.length===1) return ad[0]; if(ad.length===2) return ad[0]+" ve "+ad[1]; return ad[0]+" ve "+(ad.length-1)+" ürün daha"; }
 function doldur(sablon,v){
@@ -241,7 +250,7 @@ function sayaclar(){
 function tl(x){ const n=Number(x); return isNaN(n)?String(x)+" TL":n.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"; }
 function kartSiparis(o,tur){
   const tel=telefon(o.telefon), gon=gonderildiMi(o,tur);
-  const v={ad:hitap(o.ad,o.soyad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi()};
+  const v={ad:hitap(o.ad,o.soyad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:tur==="odeme"?urunAdlari(o.kalemler):urunYazi(o.kalemler),link:alisverisLink(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi()};
   const metin=doldur(AYAR.sablonlar[tur==="odeme"?"sepet":tur],v);
   const zaman=tur==="siparis"||tur==="odeme"?trZaman(o.olusturma):(trZaman(o.guncelleme)||trZaman(o.olusturma));
   const durumAd=(DURUMLAR.find(d=>d.id===o.durum)||{}).ad||"";
@@ -258,7 +267,7 @@ function kartSiparis(o,tur){
 }
 function kartSepet(m){
   const tel=telefon(m.telefon), gon=m.gonderildi;
-  const v={ad:hitap(m.ad,m.soyad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunYazi(m.urunler),kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi(),siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
+  const v={ad:hitap(m.ad,m.soyad)||"Değerli müşterimiz",soyad:guzelAd(m.soyad),urunler:urunAdlari(m.urunler),link:alisverisLink(m.urunler),kupon:AYAR.kupon||"",kuponTarih:kuponTarihYazi(),siparisNo:"",kargoFirma:"",takipNo:"",takipLink:"",tutar:""};
   const metin=doldur(AYAR.sablonlar.sepet,v);
   const kuponEksik=kuponSorunu();
   const urunler=m.urunler.map(u=>(u.link?`<a href="${esc(u.link)}" target="_blank" rel="noopener">${esc(u.ad)}</a>`:esc(u.ad))+(u.adet>1?" <b>×"+u.adet+"</b>":"")+(u.fiyat?" <span class='meta'>"+esc(u.fiyat)+" TL</span>":"")).join(" · ");
@@ -366,7 +375,8 @@ $("uyari").addEventListener("click",e=>{ const g=e.target.closest("[data-git]");
 
 /* ---- ayarlar ---- */
 const HAZIR=[
-  ["Ürün adlı","Merhaba {ad}, sepetinizde {urunler} sizi bekliyor 🌸\n\n*Size özel %5 indirim kodu: {kupon}* ({kuponTarih} kadar geçerli)\nAlışverişinizi tamamlamak için: www.yapayciceksitesi.com/sepet"],
+  ["Ürün adlı","Merhaba {ad}, sepetinizde {urunler} sizi bekliyor 🌸\n\n*Size özel %5 indirim kodu: {kupon}*\nAlışverişinizi tamamlamak için: {link}"],
+  ["Ürün adlı, son tarihli","Merhaba {ad}, sepetinizde {urunler} sizi bekliyor 🌸\n\n*Size özel %5 indirim kodu: {kupon}* ({kuponTarih} kadar geçerli)\nAlışverişinizi tamamlamak için: {link}"],
   ["Genel","Merhaba {ad}, Yapay Çiçek Sitesi'nden yazıyoruz 🌸\nSepetinizde beğendiğiniz ürünler sizi bekliyor.\n\n*Size özel {kupon} koduyla %5 indirim tanımladık ({kuponTarih} kadar geçerli).*\nSepetinize buradan ulaşabilirsiniz:\nwww.yapayciceksitesi.com/sepet"]];
 function kutu(ad,secili){ return DURUMLAR.map(d=>`<label><input type="checkbox" name="${ad}" value="${esc(d.id)}"${secili.includes(d.id)?" checked":""}> ${esc(d.ad)}</label>`).join("")||"<p class='help'>Durum listesi alınamadı.</p>"; }
 function ayarlarCiz(){
@@ -385,7 +395,7 @@ function ayarlarCiz(){
       <label class="f">Kargoya verildikten (veya teslimden) kaç gün sonra yorum istensin<input type="number" id="aGun" min="0" max="14" value="${esc(AYAR.yorumBekleGun)}"></label>
     </div>
     <p class="help">Bu tarih yalnızca mesajdaki yazıyı değiştirir. Kuponu gerçekten uzatmak için T-Soft'ta kampanyanın ve kodun bitiş tarihini de değiştirin.</p>
-    <p class="help">Mesajlarda kullanabilecekleriniz: <code>{ad}</code> <code>{soyad}</code> <code>{siparisNo}</code> <code>{urunler}</code> <code>{kargoFirma}</code> <code>{takipNo}</code> <code>{takipLink}</code> <code>{kupon}</code> <code>{kuponTarih}</code> <code>{tutar}</code>. Boş kalan satırlar mesajdan otomatik silinir.</p>
+    <p class="help">Mesajlarda kullanabilecekleriniz: <code>{ad}</code> <code>{soyad}</code> <code>{siparisNo}</code> <code>{urunler}</code> <code>{kargoFirma}</code> <code>{takipNo}</code> <code>{takipLink}</code> <code>{kupon}</code> <code>{kuponTarih}</code> <code>{link}</code> <code>{tutar}</code>. Boş kalan satırlar mesajdan otomatik silinir.</p>
     <label class="f">Yeni sipariş mesajı<textarea id="sSiparis">${esc(S.siparis)}</textarea></label>
     <label class="f">Kargo mesajı<textarea id="sKargo">${esc(S.kargo)}</textarea></label>
     <label class="f">Yorum isteme mesajı<textarea id="sYorum">${esc(S.yorum)}</textarea></label>
