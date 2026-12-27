@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v1.5 — YCS Panel renkleri */
+/* WhatsApp Merkezi v1.6 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -52,6 +52,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:15px/1.45 var(--f);padd
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sent{color:var(--wa);font-weight:600;font-size:.9rem}
+.grup{margin:8px 0 0;font-size:1rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:40px 16px;background:var(--card);border:1px dashed var(--line);border-radius:16px}
 .note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:.92rem}
 .note.info{background:var(--admin-soft);color:var(--admin)}
@@ -81,12 +82,13 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.5</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v1.6</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
     <button class="tab" role="tab" data-t="kargo" aria-selected="false">Kargoda <span class="n" id="n-kargo">–</span></button>
     <button class="tab" role="tab" data-t="yorum" aria-selected="false">Yorum iste <span class="n" id="n-yorum">–</span></button>
+    <button class="tab" role="tab" data-t="odeme" aria-selected="false">Yarım kalan ödeme <span class="n" id="n-odeme">–</span></button>
     <button class="tab" role="tab" data-t="sepet" aria-selected="false">Sepet hatırlatma <span class="n" id="n-sepet">–</span></button>
     <button class="tab" role="tab" data-t="yorumlar" aria-selected="false">Pazaryeri yorumları <span class="n" id="n-yorumlar">–</span></button>
     <button class="tab" role="tab" data-t="ayarlar" aria-selected="false">Ayarlar</button>
@@ -110,7 +112,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
     <div class="tools" id="araclar">
       <span id="durumYazi"></span>
       <span style="display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <label id="izinKutusu" hidden><input type="checkbox" id="sadeceIzinli" checked> Sadece ileti izni olanlar</label>
+        <label id="izinKutusu" hidden><input type="checkbox" id="sadeceIzinli"> Sadece ileti izni olanlar</label>
         <label><input type="checkbox" id="gonderilenleriGoster"> Gönderilenleri göster</label>
         <button class="btn" id="yenile" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg>Yenile</button>
       </span>
@@ -196,25 +198,42 @@ function siparisListeleri(){
     yorum: s.filter(o=>{ if(!teslim.has(o.durum)&&!kargo.has(o.durum)) return false; const t=trZaman(o.guncelleme)||trZaman(o.olusturma); return t&&simdi-t>=bekle; }).sort((a,b)=>(trZaman(b.guncelleme)||0)-(trZaman(a.guncelleme)||0)),
   };
 }
+/* Ödemesi yarım kalan siparişler. Gönderildi bilgisi sunucuda "siparis" işaretiyle tutulur (tüm cihazlarda ortak). */
+const ODEME_SABLON="Merhaba {ad}, Yapay Çiçek Sitesi'nden yazıyoruz 🌸\n{siparisNo} numaralı siparişinizin ödemesi tamamlanmamış görünüyor ({urunler}).\nÖdemede takıldığınız bir yer olduysa bu mesaja yazın, yardımcı olalım.";
+let ODEME_IZ={}; try{ ODEME_IZ=JSON.parse(ls.get("ycs-wa-odeme")||"{}")||{}; }catch(e){}
+/* Ödeme hatırlatması gönderilen kişi sonra öderse "Yeni sipariş"te yine çıksın (bu cihazda) */
+function gonderildiMi(o,tur){ if(tur==="odeme") return o.gonderildi.siparis; if(tur==="siparis"&&o.gonderildi.siparis&&ODEME_IZ[o.id]) return null; return o.gonderildi[tur]; }
+function odemeListesi(){
+  const yarim=new Set(DURUMLAR.filter(d=>/henüz tamamlanmad|pos onay/.test(kucuk(d.ad))).map(d=>d.id));
+  const iptal=new Set(DURUMLAR.filter(d=>/iptal|iade/.test(kucuk(d.ad))).map(d=>d.id));
+  const z=o=>trZaman(o.olusturma)||0, gorulen=new Set(), simdi=Date.now();
+  const odenen=SIPARIS.filter(o=>!yarim.has(o.durum)&&!iptal.has(o.durum));
+  return SIPARIS.filter(o=>!o.pazaryeri&&yarim.has(o.durum)&&simdi-z(o)>=36e5).sort((a,b)=>z(b)-z(a)).filter(o=>{
+    const t=telefon(o.telefon); if(!t||gorulen.has(t)) return false; gorulen.add(t);
+    if(/yapay çiçek sitesi/.test(kucuk(o.ad+" "+o.soyad))) return false;
+    return !odenen.some(p=>telefon(p.telefon)===t&&z(p)>=z(o)-864e5); }); // sonradan ödeyen çıkar
+}
 function sepetListesi(){ return SEPET.filter(m=>!m.sepettenSonraSiparis); }
 
 function sayaclar(){
   const L=siparisListeleri();
-  for(const t of ["siparis","kargo","yorum"]) $("n-"+t).textContent=L[t].filter(o=>!o.gonderildi[t]).length;
+  for(const t of ["siparis","kargo","yorum"]) $("n-"+t).textContent=L[t].filter(o=>!gonderildiMi(o,t)).length;
+  $("n-odeme").textContent=odemeListesi().filter(o=>!gonderildiMi(o,"odeme")).length;
   const izinli=$("sadeceIzinli").checked;
   $("n-sepet").textContent=sepetListesi().filter(m=>!m.gonderildi&&(!izinli||m.izin)).length;
 }
 
+function tl(x){ const n=Number(x); return isNaN(n)?String(x)+" TL":n.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"; }
 function kartSiparis(o,tur){
-  const tel=telefon(o.telefon), gon=o.gonderildi[tur];
+  const tel=telefon(o.telefon), gon=gonderildiMi(o,tur);
   const v={ad:guzelAd(o.ad)||"Değerli müşterimiz",soyad:guzelAd(o.soyad),siparisNo:o.no,kargoFirma:o.kargoFirma||"kargo firması",takipNo:o.takipNo,takipLink:o.takipLink,urunler:urunYazi(o.kalemler),tutar:o.tutar,kupon:AYAR.kupon||""};
-  const metin=doldur(AYAR.sablonlar[tur],v);
-  const zaman=tur==="siparis"?trZaman(o.olusturma):(trZaman(o.guncelleme)||trZaman(o.olusturma));
+  const metin=doldur(tur==="odeme"?ODEME_SABLON:AYAR.sablonlar[tur],v);
+  const zaman=tur==="siparis"||tur==="odeme"?trZaman(o.olusturma):(trZaman(o.guncelleme)||trZaman(o.olusturma));
   const durumAd=(DURUMLAR.find(d=>d.id===o.durum)||{}).ad||"";
   const urunler=o.kalemler.map(k=>esc(k.ad)+(k.varyant?" <span class='meta'>("+esc(k.varyant)+")</span>":"")+(k.adet>1?" <b>×"+k.adet+"</b>":"")).join(" · ");
   const eksikTakip=tur==="kargo"&&!o.takipNo&&!o.takipLink;
   return `<article class="card${gon?" done":""}" data-tur="${tur}" data-k="${esc(o.id)}">
-    <div class="row1"><span class="name">${esc(guzelAd(o.ad+" "+o.soyad))||"İsimsiz müşteri"}</span><span class="meta">#${esc(o.no)} · ${esc(once(zaman))}${o.sehir?" · "+esc(guzelAd(o.sehir)):""}</span>${durumAd?`<span class="chip">${esc(durumAd)}</span>`:""}${eksikTakip?`<span class="chip warn">Takip no yok</span>`:""}</div>
+    <div class="row1"><span class="name">${esc(guzelAd(o.ad+" "+o.soyad))||"İsimsiz müşteri"}</span><span class="meta">#${esc(o.no)} · ${esc(once(zaman))}${o.sehir?" · "+esc(guzelAd(o.sehir)):""}</span>${durumAd?`<span class="chip">${esc(durumAd)}</span>`:""}${eksikTakip?`<span class="chip warn">Takip no yok</span>`:""}${tur==="odeme"&&o.tutar?`<span class="chip warn">${esc(tl(o.tutar))}</span>`:""}</div>
     <div class="items">${urunler||"<span class='meta'>Ürün bilgisi yok</span>"}</div>
     <textarea aria-label="Mesaj">${esc(metin)}</textarea>
     <div class="act">${tel?`<button class="btn wa" data-gonder>${ikonWa()}WhatsApp'ta aç</button><span class="meta">${esc(telGoster(tel))}</span>`:`<button class="btn wa" disabled>${ikonWa()}Telefon yok</button><span class="chip warn">${o.telefon?"Telefon numarası geçersiz: "+esc(o.telefon):"Siparişte telefon yok"}</span>`}
@@ -235,6 +254,9 @@ function kartSepet(m){
     ${gon?`<span class="sent">✓ Gönderildi · ${esc(saat(gon))}</span><button class="btn link" data-geri>Geri al</button>`:`<button class="btn link" data-isaret>Gönderildi say</button>`}</div>
   </article>`;
 }
+/* Kartları türlerine göre başlıklı bölümlere ayırır: [[başlık, açıklama, liste]] */
+function bolumler(B,kart){ return B.filter(b=>b[2].length).map(b=>`<h2 class="grup">${esc(b[0])} <span class="chip">${b[2].length}</span><span class="meta">${esc(b[1])}</span></h2>`+b[2].map(kart).join("")).join(""); }
+function supheli(o){ return kucuk(o.ad+" "+o.soyad).split(/\s+/).some(w=>w.length>2&&(!/[aeıioöuüâîû]/.test(w)||/[^aeıioöuüâîû\W]{5,}/.test(w))); }
 function ikonWa(){ return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/></svg>`; }
 
 function ciz(){
@@ -248,17 +270,24 @@ function ciz(){
   if(!AYAR){ $("liste").innerHTML=`<div class="empty"><span class="spin"></span> Yükleniyor…</div>`; return; }
   sayaclar();
   const eksik=!(AYAR.kargoDurumlari||[]).length||!(AYAR.teslimDurumlari||[]).length;
-  if(eksik&&aktif!=="sepet") u.innerHTML=`<p class="note">Hangi sipariş durumunun "kargoda" ve "teslim edildi" sayılacağını seçmediniz. <button class="btn link" style="color:inherit" data-git="ayarlar">Ayarlar'dan seçin</button></p>`;
+  if(eksik&&aktif!=="sepet"&&aktif!=="odeme") u.innerHTML=`<p class="note">Hangi sipariş durumunun "kargoda" ve "teslim edildi" sayılacağını seçmediniz. <button class="btn link" style="color:inherit" data-git="ayarlar">Ayarlar'dan seçin</button></p>`;
   let html="";
   if(aktif==="sepet"){
     const gun=new Date().getDay();
-    u.innerHTML+=`<p class="note info">Sepet hatırlatması haftada bir, <b>pazartesi</b> gönderilir${gun===1?" — bugün pazartesi.":"."} Son 7 günde sepetinde ürün bırakan ve sonra sipariş vermeyen üyeler listelenir. Bir üyeye bir kez gönderilir.${AYAR.kupon?"":" <b>Kupon kodu girilmemiş</b> — Ayarlar'dan ekleyin."}</p>`;
+    u.innerHTML+=`<p class="note info">Sepet hatırlatması haftada bir, <b>pazartesi</b> gönderilir${gun===1?" — bugün pazartesi.":"."} Son 30 günde sepetinde ürün bırakan ve sonra sipariş vermeyen üyeler listelenir. Bir üyeye bir kez gönderilir.${AYAR.kupon?"":" <b>Kupon kodu girilmemiş</b> — Ayarlar'dan ekleyin."}</p>`;
     const izinli=$("sadeceIzinli").checked;
     let l=sepetListesi().filter(m=>(goster||!m.gonderildi)&&(!izinli||m.izin));
-    html=l.map(kartSepet).join("");
+    const odeyen=new Set(odemeListesi().map(o=>telefon(o.telefon))), ayni=m=>odeyen.has(telefon(m.telefon)), yeni=m=>Date.now()-(trZaman(m.son)||0)<=7*864e5;
+    l=l.sort((a,b)=>(trZaman(b.son)||0)-(trZaman(a.son)||0)); const tek=l.filter(m=>!ayni(m));
+    html=bolumler([["İleti izni var","kuponlu mesaj gönderebilirsiniz",tek.filter(m=>m.izin)],["İleti izni yok · son 7 gün","kupon ve reklam göndermeyin",tek.filter(m=>!m.izin&&yeni(m))],["İleti izni yok · daha eski","kupon ve reklam göndermeyin",tek.filter(m=>!m.izin&&!yeni(m))],["Ödemesi de yarım kalanlar","buradan değil, Yarım kalan ödeme sekmesinden yazın",l.filter(ayni)]],kartSepet);
     if(!l.length) html=`<div class="empty">${izinli&&sepetListesi().some(m=>!m.izin&&!m.gonderildi)?"İleti izni olan üye kalmadı. İzni olmayanlar gizli.":"Gönderilecek sepet hatırlatması yok."}</div>`;
+  } else if(aktif==="odeme"){
+    const hepsi=odemeListesi(), l=hepsi.filter(o=>goster||!gonderildiMi(o,"odeme")), top=l.reduce((a,o)=>a+(Number(o.tutar)||0),0);
+    u.innerHTML=`<p class="note info">Siparişi oluşturup ödemeyi tamamlamayan müşteriler${l.length?": <b>"+l.length+" kişi, "+esc(tl(top))+"</b>":""}. Sonradan ödeyenler listeden kendiliğinden düşer, aynı kişi bir kez görünür. Mesaja indirim ya da kampanya eklemeyin.</p>`;
+    const T=o=>Number(o.tutar)||0, iyi=l.filter(o=>!supheli(o));
+    html=bolumler([["2.000 TL ve üzeri","önce bunları arayın",iyi.filter(o=>T(o)>=2000)],["600 – 2.000 TL","WhatsApp mesajı yeterli",iyi.filter(o=>T(o)>=600&&T(o)<2000)],["600 TL altı","kargo ücreti ağır gelmiş olabilir",iyi.filter(o=>T(o)<600)],["İsmi şüpheli","göndermeden önce kontrol edin",l.filter(supheli)]],o=>kartSiparis(o,"odeme"))||`<div class="empty">Mesaj bekleyen yarım kalan ödeme yok.</div>`;
   } else {
-    const l=siparisListeleri()[aktif].filter(o=>goster||!o.gonderildi[aktif]);
+    const l=siparisListeleri()[aktif].filter(o=>goster||!gonderildiMi(o,aktif));
     html=l.map(o=>kartSiparis(o,aktif)).join("");
     if(!l.length) html=`<div class="empty">${{siparis:"Son 3 günde mesaj bekleyen yeni sipariş yok.",kargo:"Son 3 günde kargoya verilip bildirim bekleyen sipariş yok.",yorum:"Yorum istenecek sipariş yok."}[aktif]}</div>`;
   }
@@ -271,7 +300,7 @@ async function yukle(){
   if(yukleniyor) return; yukleniyor=true;
   const b=$("yenile"); b.disabled=true; b.innerHTML=`<span class="spin"></span> Yükleniyor`;
   try{
-    const [a,d,s,p]=await Promise.all([api("/ayarlar"),api("/durumlar"),api("/siparisler"),api("/sepetler")]);
+    const [a,d,s,p]=await Promise.all([api("/ayarlar"),api("/durumlar"),api("/siparisler"),api("/sepetler?gun=30")]);
     AYAR=a; DURUMLAR=d.durumlar||[]; SIPARIS=s.siparisler||[]; SEPET=p.sepetler||[]; sonAlinma=Date.now();
     if(!(AYAR.kargoDurumlari||[]).length&&!(AYAR.teslimDurumlari||[]).length) tahminEt();
     ciz();
@@ -293,9 +322,11 @@ function tahminEt(){
 async function isaretle(kart,durum){
   const tur=kart.dataset.tur, k=kart.dataset.k;
   try{
-    const r=await api("/isaretle",{method:"POST",body:{tur,anahtar:k,durum}});
+    const r=await api("/isaretle",{method:"POST",body:{tur:tur==="odeme"?"siparis":tur,anahtar:k,durum}});
+    if(tur==="odeme"&&durum) ODEME_IZ[k]=1; else if(tur==="odeme"||tur==="siparis") delete ODEME_IZ[k];
+    if(tur==="odeme"||tur==="siparis") ls.set("ycs-wa-odeme",JSON.stringify(ODEME_IZ));
     if(tur==="sepet"){ const m=SEPET.find(x=>x.id===k); if(m) m.gonderildi=r.gonderildi; }
-    else { const o=SIPARIS.find(x=>x.id===k); if(o) o.gonderildi[tur]=r.gonderildi; }
+    else { const o=SIPARIS.find(x=>x.id===k); if(o) o.gonderildi[tur==="odeme"?"siparis":tur]=r.gonderildi; }
     ciz();
   }catch(e){ toast("Kaydedilemedi: "+e.message); }
 }
@@ -310,7 +341,7 @@ $("liste").addEventListener("click",e=>{
     const tel=telefon(kayit&&kayit.telefon); if(!tel) return;
     const metin=kart.querySelector("textarea").value.trim();
     window.open(waLink(tel,metin),"ycs-whatsapp");
-    if(!(tur==="sepet"?kayit.gonderildi:kayit.gonderildi[tur])) isaretle(kart,true);
+    if(!(tur==="sepet"?kayit.gonderildi:gonderildiMi(kayit,tur))) isaretle(kart,true);
   }
   else if(e.target.closest("[data-isaret]")) isaretle(kart,true);
   else if(e.target.closest("[data-geri]")) isaretle(kart,false);
