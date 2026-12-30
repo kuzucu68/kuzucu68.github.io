@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Video Ekleme · YCS Panel</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Video Ekleme v1.0 — YouTube linkinden ürün açıklaması kodu */
+:root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
+.bar{background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-size:.9rem;padding:6px 10px 6px 0}
+h1{font-size:1.25rem;margin:0;flex:1;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.dot{width:30px;height:30px;border-radius:10px;background:linear-gradient(150deg,#ff8a7a,#c4232f);display:grid;place-items:center;color:#fff}
+.ver{font-size:.75rem;color:var(--muted);font-weight:500}
+main{padding:20px 0 60px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+.lbl{font-size:.9rem;color:var(--muted);display:grid;gap:6px}
+input[type=text],textarea{width:100%;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+input[type=text]{font:500 1.05rem var(--f);padding:13px 14px}
+textarea{font:13px/1.5 ui-monospace,Consolas,Menlo,monospace;padding:12px;min-height:170px;resize:vertical}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.btn{border:0;border-radius:12px;padding:15px 18px;font:700 1.05rem var(--f);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:var(--soft);color:var(--accent);padding:12px 16px;font-size:1rem}
+.btn:focus-visible,.back:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.seg{border:0;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.seg label{cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font-size:.95rem}
+.seg input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.msg{margin:0;min-height:1.45em;font-weight:500}
+.msg.ok{color:var(--wa)}.msg.no{color:#c0392b}
+@media (prefers-color-scheme:dark){.msg.no{color:#ff8f80}}
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+.out>div{display:grid;gap:12px}
+#on iframe{display:block;border:0;border-radius:12px;background:#000;max-width:100%}
+@media (max-width:640px){.out{grid-template-columns:minmax(0,1fr)}#on{justify-self:center}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap top">
+  <a class="back" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
+  <h1><span class="dot" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg></span>Video Ekleme <span class="ver">v1.0</span></h1>
+</div></header>
+<div class="wrap"><main id="app" hidden>
+  <section class="card">
+    <button class="btn" id="hizli" type="button">Kopyaladığım linki koda çevir</button>
+    <label class="lbl">Ya da YouTube linkini buraya yapıştır
+      <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <fieldset class="seg" aria-label="Video yönü">
+      <label><input type="radio" name="yon" value="dik" checked><span>Dik video (450 × 800)</span></label>
+      <label><input type="radio" name="yon" value="yatay"><span>Yatay video (800 × 450)</span></label>
+    </fieldset>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+  <section class="card out" id="sonuc" hidden>
+    <div>
+      <label class="lbl">Entegra'ya yapıştırılacak kod<textarea id="kod" readonly spellcheck="false"></textarea></label>
+      <button class="btn sec" id="kopyala" type="button">Kodu kopyala</button>
+    </div>
+    <div id="on"></div>
+  </section>
+</main></div>
+<script src="../ortak.js"></script>
+<script>
+(function(){
+"use strict";
+if(!Oturum.loggedIn()){ location.replace(Oturum.ROOT+"?git=video-ekleme"); return; }
+const $=id=>document.getElementById(id);
+$("app").hidden=false;
+let sonId="";
+function videoId(s){
+  s=(s||"").trim();
+  if(/^[\w-]{11}$/.test(s)) return s;
+  const m=s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s"'#]*?&(?:amp;)?)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i);
+  return m?m[1]:"";
+}
+const yatay=()=>document.querySelector("input[name=yon]:checked").value==="yatay";
+function kodYap(id){
+  const [w,h]=yatay()?[800,450]:[450,800];
+  return '<DIV style="MARGIN-BOTTOM: 20px; TEXT-ALIGN: center"><IFRAME style="MAX-WIDTH: 100%; BORDER-TOP: 0px; BORDER-RIGHT: 0px; BORDER-BOTTOM: 0px; BORDER-LEFT: 0px" height='+h+' src="https://www.youtube.com/embed/'+id+'" width='+w+' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>\n    </IFRAME></DIV>';
+}
+function mesaj(t,ok){ $("msg").textContent=t; $("msg").className="msg "+(ok?"ok":"no"); }
+async function kopyala(){
+  const k=$("kod"); let ok=false;
+  try{ await navigator.clipboard.writeText(k.value); ok=true; }
+  catch(e){ k.focus(); k.select(); try{ ok=document.execCommand("copy"); }catch(_){} }
+  if(ok) mesaj("Kod kopyalandı. Entegra'da ürün açıklamasına yapıştır.",true);
+  else mesaj("Kod hazır ama kopyalanamadı. \"Kodu kopyala\" düğmesine bas.",false);
+}
+function onizle(id){
+  const f=document.createElement("iframe"), y=yatay();
+  f.width=y?320:203; f.height=y?180:360; f.title="Video önizleme"; f.allowFullscreen=true;
+  f.referrerPolicy="strict-origin-when-cross-origin"; f.src="https://www.youtube.com/embed/"+id;
+  $("on").replaceChildren(f);
+}
+function cevir(metin){
+  const id=videoId(metin);
+  if(!id){
+    sonId=""; $("sonuc").hidden=true; $("on").replaceChildren();
+    if((metin||"").trim()) mesaj("Bu bir YouTube video linki değil. Linki kontrol et.",false); else mesaj("",true);
+    return;
+  }
+  sonId=id; $("kod").value=kodYap(id); $("sonuc").hidden=false; onizle(id); kopyala();
+}
+$("hizli").addEventListener("click",async()=>{
+  let t; try{ t=await navigator.clipboard.readText(); }
+  catch(e){ $("link").focus(); mesaj("Tarayıcı izin vermedi. Linki alttaki kutuya yapıştır.",false); return; }
+  if(!t.trim()){ mesaj("Kopyalanmış bir link yok. Önce YouTube linkini kopyala.",false); return; }
+  $("link").value=videoId(t)?t.trim():""; cevir(t);
+});
+$("link").addEventListener("input",()=>cevir($("link").value));
+$("link").addEventListener("focus",e=>e.target.select());
+document.querySelectorAll("input[name=yon]").forEach(r=>r.addEventListener("change",()=>{ if(sonId) cevir(sonId); }));
+$("kopyala").addEventListener("click",kopyala);
+})();
+</script>
+</body>
+</html>
