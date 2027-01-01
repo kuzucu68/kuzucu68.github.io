@@ -671,7 +671,7 @@ const btn=document.createElement("button"); btn.type="button"; btn.className="up
 brand.appendChild(btn);
 const box=document.createElement("section"); box.className="upd"; box.hidden=true;
 box.innerHTML=`<h2>Ürün listesini güncelle</h2>
-<label class="file">1. T-Soft ürün dışa aktarımı (CSV) <small>T-Soft panel › Ürünler › Dışa aktar ile indirdiğin dosya. Zorunlu.</small><input type="file" id="u-ts" accept=".csv,text/csv"></label>
+<label class="file">1. T-Soft ürün dışa aktarımı (CSV) <small>T-Soft panel › İçe / Dışa Aktarım › Ürünler sayfasında Şablon olarak “YCS Panel”i seçip Dışa Aktar ile indirdiğin dosya. Zorunlu.</small><input type="file" id="u-ts" accept=".csv,text/csv"></label>
 <label class="file">2. Stok sayımı tablosu (CSV) <small>Raf yerleri bu dosyadan alınır. Seçmezsen mevcut raf yerleri korunur.</small><input type="file" id="u-sy" accept=".csv,text/csv"></label>
 <button type="button" class="go" id="u-go" disabled>Güncel listeyi hazırla</button>
 <div class="res" id="u-res"></div>`;
@@ -734,17 +734,23 @@ $("u-go").addEventListener("click",async()=>{
   const res=$("u-res"); res.innerHTML="Hazırlanıyor…"; $("u-go").disabled=true;
   try{
     const ts=parseCSV(await readText($("u-ts").files[0]));
-    const h=ts[0].map(c=>c.trim());
-    const iC=h.indexOf("wsProductCode"), iN=h.indexOf("name"), iB=h.indexOf("barcode"), iV=h.indexOf("visibility");
-    if(iC<0||iN<0) throw new Error("Bu dosya T-Soft ürün dışa aktarımına benzemiyor (wsProductCode ve name sütunları bulunamadı).");
+    const h=ts[0].map(c=>c.trim().toLocaleLowerCase("tr-TR")), sut=(...a)=>{ for(const x of a){ const i=h.indexOf(x.toLocaleLowerCase("tr-TR")); if(i>=0) return i; } return -1; };
+    const iC=sut("Webservis Kodu","wsProductCode"), iN=sut("Ad","name"), iB=sut("Barkod","barcode"), iA=sut("Aktif","visibility"), iS=sut("SEO Link","seoLink"), iR=sut("Resim URL CDN","İlk Resim Linki");
+    if(iC<0||iN<0) throw new Error("Bu dosyada “Webservis Kodu” ve “Ad” sütunları yok. T-Soft'ta Şablon olarak “YCS Panel”i seçip yeniden dışa aktar.");
+    const hucre=(r,i)=>i<0?"":String(r[i]||"").trim();
+    // fotoğraf: T-Soft küçük boy (-K) verir; uygulama orta boyu (-O) saklar, büyütünce -B açar
+    const resim=u=>u.split("?")[0].replace(/^https?:\/\/[^/]+\//,"").replace(/-K\.(\w+)$/,"-O.$1");
+    const sayfa=u=>{ u=u.replace(/^https?:\/\/[^/]+\//,"").replace(/^\/+/,""); const on="yapay-cicek-sitesi-"; return !u?"":u.startsWith(on)?u.slice(on.length):"!"+u; };
     const old=new Map(DATA.map(r=>[r[0],r]));
-    const next=[]; let added=0;
+    const next=[], gor=new Set(); let added=0, foto=0;
     for(const r of ts.slice(1)){
-      const code=String(r[iC]||"").trim(); if(!code) continue;
-      const o=old.get(code);
+      const code=hucre(r,iC); if(!code||gor.has(code)) continue; gor.add(code);
+      const o=old.get(code), img=resim(hucre(r,iR)), pasif=iA>=0&&/^(0|false|hayır|pasif)$/i.test(hucre(r,iA));
       if(!o) added++;
-      next.push([code,String(r[iN]||"").trim(),String(r[iB]||"").trim(),o?o[3]:"",o?o[4]:"",o?o[5]:""]);
+      if(img&&(!o||o[5]!==img)) foto++;
+      next.push([code,hucre(r,iN),hucre(r,iB)||(o?o[2]:""),pasif?"":(sayfa(hucre(r,iS))||(o?o[3]:"")),o?o[4]:"",img||(o?o[5]:"")]);
     }
+    if(next.length<DATA.length*0.7) throw new Error(`Dosyada sadece ${next.length} ürün var, şu anki listede ${DATA.length}. Yarım dosya olabilir, liste değiştirilmedi. T-Soft'ta filtre seçmeden yeniden dışa aktar.`);
     const nextCodes=new Set(next.map(r=>r[0]));
     const removed=DATA.filter(r=>!nextCodes.has(r[0])).length;
     let locInfo="";
@@ -762,13 +768,18 @@ $("u-go").addEventListener("click",async()=>{
     DATA.length=0; next.forEach(r=>DATA.push(r));
     rows.length=0; DATA.forEach(r=>rows.push({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
     document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün"; if(window.__tpIndex) window.__tpIndex();
-    res.innerHTML=`<p class="ok">Güncel liste hazır. Bu cihazda hemen kullanılıyor.</p>
-      <ul><li>Toplam ürün: <b>${next.length}</b></li><li>Yeni eklenen: <b>${added}</b> (fotoğrafları ben sitenden ekleyene kadar “Fotoğrafı gör” düğmesiyle açılır)</li><li>Listeden çıkan: <b>${removed}</b></li>${locInfo}</ul>
-      <p><b>Herkeste görünmesi için</b> dosyayı siteye yükle:</p>
-      <ol><li><a class="dl" href="${url}" download="veri.json">veri.json'u indir</a></li>
+    const sayim=`<ul><li>Toplam ürün: <b>${next.length}</b></li><li>Yeni eklenen: <b>${added}</b></li><li>Fotoğraf linki yenilenen: <b>${foto}</b></li><li>Fotoğrafı olmayan: <b>${next.filter(r=>!r[5]).length}</b></li><li>Listeden çıkan: <b>${removed}</b></li>${locInfo}</ul>`;
+    const elle=`<ol><li><a class="dl" href="${url}" download="veri.json">veri.json'u indir</a></li>
       <li><a class="gh" href="https://github.com/kuzucu68/kuzucu68.github.io/upload/main" target="_blank" rel="noopener">GitHub yükleme sayfasını aç</a></li>
-      <li>İndirdiğin <b>veri.json</b> dosyasını açılan sayfaya sürükle ve en alttaki yeşil <b>Commit changes</b> düğmesine bas.</li>
-      <li>1–2 dakika sonra bütün telefonlarda yeni liste görünür.</li></ol>`;
+      <li>İndirdiğin <b>veri.json</b> dosyasını açılan sayfaya sürükle ve en alttaki yeşil <b>Commit changes</b> düğmesine bas.</li></ol>`;
+    const tek=!!(window.SenkronDK&&SenkronDK.urunYayinla&&await SenkronDK.hazirMi());
+    res.innerHTML=`<p class="ok">Güncel liste hazır. Şu an sadece bu sayfada görünüyor.</p>${sayim}`+(tek?`<button type="button" class="go" id="u-yay">Herkese yayınla</button><div id="u-ymsg"></div>`:`<p><b>Herkeste görünmesi için</b> dosyayı siteye yükle:</p>${elle}`);
+    if(window.__tpRebuild) window.__tpRebuild();
+    if(tek) $("u-yay").addEventListener("click",async()=>{
+      const b=$("u-yay"), m=$("u-ymsg"); b.disabled=true; b.textContent="Yayınlanıyor…"; m.textContent="";
+      try{ await SenkronDK.urunYayinla(json); b.remove(); m.innerHTML=`<p class="ok">✓ Yayınlandı. Telefonlarda birkaç dakika içinde görünür.</p>`; }
+      catch(e){ b.disabled=false; b.textContent="Tekrar dene"; m.innerHTML=`<p class="err">${String(e.message||e).replace(/</g,"&lt;")}</p><p>Olmazsa elle yükle:</p>${elle}`; }
+    });
   }catch(e){ res.innerHTML=`<p class="err">${String(e.message||e).replace(/</g,"&lt;")}</p>`; }
   $("u-go").disabled=false;
 });

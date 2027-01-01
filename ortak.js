@@ -156,7 +156,13 @@ window.SenkronDK={
   async yaz(path,obj,sha,msg){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı");
     const body={message:msg||("güncelle "+path),branch:BR,content:utf8b64(JSON.stringify(await sealD(obj)))}; if(sha) body.sha=sha;
     const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(body)},t); badD(r); if(r.status===409||r.status===422) return {conflict:true};
-    if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")"); return {sha:(await r.json()).content.sha}; }
+    if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")"); return {sha:(await r.json()).content.sha}; },
+  /* şifreli ürün listesini (veri.json) canlı siteye koyar */
+  async urunYayinla(json){ const o=JSON.parse(json); if(!o.i||!o.d||!Array.isArray(o.users)||!o.users.length) throw new Error("Liste dosyası eksik, yayınlanmadı.");
+    const t=await tokenDK(); if(!t) throw new Error("kurulmadı");
+    const g=await gh("/contents/veri.json?ref=main",null,t); badD(g); if(!g.ok) throw new Error("Okunamadı ("+g.status+")");
+    const r=await gh("/contents/veri.json",{method:"PUT",body:JSON.stringify({message:"Ürün listesi güncellendi",branch:"main",sha:(await g.json()).sha,content:utf8b64(json)})},t); badD(r);
+    if(!r.ok) throw new Error("Yayınlanamadı ("+r.status+")"); return true; }
 };
 window.Senkron={
   /* ilk kurulum: kullanıcının yapıştırdığı erişim anahtarını dener, şifreli olarak kaydeder */
