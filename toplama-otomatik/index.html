@@ -71,6 +71,8 @@
 .tz-son{display:grid;gap:6px;max-height:42vh;overflow:auto}.tz-son:empty{display:none}.tz-s{display:grid!important;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line)!important;border-radius:12px!important;padding:6px!important;background:var(--card)!important;color:var(--fg)!important;box-shadow:none!important;cursor:pointer}.tz-s b{display:block;font:600 .9rem var(--f-body)}.tz-s small{font:500 .78rem var(--f-code);color:var(--muted)}
 .tzdlg form{max-height:92vh;overflow:auto;width:min(460px,100%)!important}.tzdlg label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}.tzdlg label[hidden],.tz-sec[hidden]{display:none}.tz-sec{display:grid;gap:10px}.tz-secili{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.tzdlg .sil{color:#d9534f!important}.tzdlg button:disabled{opacity:.45}
 .tz-bas em{font-style:normal;font-weight:700;color:#c77700;margin-left:6px}.tz-bas em.ok{color:var(--ok)}.tz-uyar{margin:0;padding:10px 14px;border-radius:12px;background:#ffd166;color:#3a2600;font-weight:600;font-size:.92rem}
+.tz-kim{margin-top:4px;font-size:.76rem;color:var(--muted)}.tz-hepsi small{font-weight:500;color:var(--muted)}[hidden]{display:none!important}.ayardlg .ap{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px}.ayardlg .ab{display:flex;justify-content:space-between;align-items:center;gap:8px}.ayardlg .ap>a{color:var(--accent);font-weight:600}.ycs-picker .ayardlg form{background:none;border:0;box-shadow:none;padding:0;width:auto;border-radius:0}.ycs-picker .ayardlg form.kt{border:1.5px solid var(--accent);border-radius:14px;padding:14px}.ayardlg .ya input,.ayardlg .ya select{text-transform:none;font:500 1rem var(--f-body)}
+.brand{flex-wrap:wrap}
 .tz-hepsi{display:flex;align-items:center;gap:10px;margin:0 12px 12px;padding:11px 12px;border:1.5px dashed var(--line);border-radius:12px;font:600 .95rem var(--f-body);cursor:pointer}.tz-hepsi input{width:24px;height:24px;accent-color:var(--ok)}.tz-hepsi.on{border:1.5px solid var(--ok);color:var(--ok)}
 @media(max-width:430px){.tabs button{font-size:.84rem!important;padding-inline:4px!important}.tz-alt{margin-left:8px}}
 @media print{.tz-alt-b,.tz-hepsi,.tz-duz,#tz>.tp-panel,.tz-git,.tz-not:not(.var){display:none!important}}
@@ -306,7 +308,8 @@ main{display:grid;gap:14px}
 
 </div>
 
-<script src="../ortak.js"></script>
+<script src="../ortak.js?v=20270102"></script>
+<script src="../ayarlar.js?v=20270102"></script>
 <script>
 const SITE="https://www.yapayciceksitesi.com/";
 const IMG="https://yapayciceksitesi.tsoftstatic.com/";
@@ -335,7 +338,7 @@ const YerSync={on:false,busy:false,tm:null,msg:"",
 };
 function ytoast(m){ const t=document.getElementById("toast"); if(!t) return; t.textContent=m; t.classList.add("on"); clearTimeout(ytoast.t); ytoast.t=setTimeout(()=>t.classList.remove("on"),2600); }
 window.__setLoc=(c,v)=>setLoc(c,v); window.__rowOf=c=>byCode.get(c); window.__yerNote=()=>YerSync.on?"Kaydedince tüm bilgisayar ve telefonlarda görünür.":(YerSync.msg||"Bu cihaza kaydedilir.");
-function setLoc(code,v){ v=tr(String(v||"").trim()); const r=byCode.get(code); if(!r) return; r.loc=v; YER[code]={loc:v,t:Date.now()}; saveYer(); search(q.value); if(window.__tpRebuild) window.__tpRebuild(); if(YerSync.on) YerSync.later(); else ytoast("✓ Yer bu cihaza kaydedildi"); }
+function setLoc(code,v){ v=tr(String(v||"").trim()); const r=byCode.get(code); if(!r) return; if(v!==r.loc) Kayit.ekle("yer",code,v?"raf yeri "+(r.loc?r.loc+" → ":"")+v:"raf yeri silindi"); r.loc=v; YER[code]={loc:v,t:Date.now()}; saveYer(); search(q.value); if(window.__tpRebuild) window.__tpRebuild(); if(YerSync.on) YerSync.later(); else ytoast("✓ Yer bu cihaza kaydedildi"); }
 document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün";
 const q=document.getElementById("q"), out=document.getElementById("out");
 
@@ -519,11 +522,12 @@ let T={}, tzPick=new Set(), tzItems=[], tzAcik="";
 try{T=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){} try{tzPick=new Set(JSON.parse(localStorage.getItem(TP)||"[]"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}}, savePick=()=>{try{localStorage.setItem(TP,JSON.stringify([...tzPick]))}catch(e){}};
 function mergeT(dst,src){ let ch=false; for(const k in (src||{})){ const a=src[k]; if(!a||typeof a!=="object") continue; const b=dst[k]||(dst[k]={m:{}}); b.m=b.m||{};
-  if((a.nt||0)>(b.nt||0)){ b.n=a.n||""; b.nt=a.nt; ch=true; } if((a.ht||0)>(b.ht||0)){ b.h=!!a.h; b.ht=a.ht; ch=true; }
+  if((a.nt||0)>(b.nt||0)){ b.n=a.n||""; b.nt=a.nt; b.nk=a.nk||""; ch=true; } if((a.ht||0)>(b.ht||0)){ b.h=!!a.h; b.ht=a.ht; b.hk=a.hk||""; ch=true; }
   for(const id in (a.m||{})){ const x=a.m[id]; if(x&&typeof x==="object"&&(!b.m[id]||(x.t||0)>(b.m[id].t||0))){ b.m[id]=x; ch=true; } } } return ch; }
 const malz=k=>Object.entries((T[k]&&T[k].m)||{}).filter(([,x])=>!x.x).map(([id,x])=>{ const r=x.c?find(x.c):null; return {id,x,r,ad:r?r.name:(x.a||x.c),loc:r?r.loc:(x.y||""),img:r?r.img:"",name:r?r.name:(x.a||"")}; }).sort(cmp);
 const tamam=k=>!!(T[k]&&T[k].h)&&malz(k).length>0;
-const tanzimMi=code=>/^ycstanzim/i.test(code)||malz(norm(code)).length>0;
+const tanzimKod=()=>String(Ayar.al("toplama-otomatik","tzKod","ycstanzim")).split(",").map(norm).filter(Boolean);
+const tanzimMi=code=>tanzimKod().some(x=>norm(code).startsWith(x))||malz(norm(code)).length>0;
 const TzSync={on:false,busy:false,tekrar:false,tm:null,msg:"",
   async start(){ if(!window.SenkronDK) return; this.on=await SenkronDK.hazirMi(); if(!this.on){ this.msg="Sadece bu cihazda kayıtlı (ortak kayıt açılamadı)."; build(); return; }
     await this.pull(); if(Object.keys(T).length) this.later(); setInterval(()=>{ if(!document.hidden) this.pull(); },60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) this.pull(); }); },
@@ -534,6 +538,9 @@ const TzSync={on:false,busy:false,tekrar:false,tm:null,msg:"",
     catch(e){ this.msg="Kaydedilemedi: "+(e.message||e); ytoast("⚠ Bu cihaza kaydedildi ama ortak kayda gönderilemedi, tekrar denenecek"); setTimeout(()=>this.later(),15000); }
     this.busy=false; if(this.tekrar){ this.tekrar=false; this.later(); } }
 };
+const kimAd=()=>Oturum.kim().ad, kimGor=()=>Oturum.isAdmin()||Ayar.al("toplama-otomatik","kimGoster",false);
+const kimHtml=x=>x&&x.k&&kimGor()?`<div class="tz-kim">👤 ${esc(x.k)}${x.t?" · "+new Date(x.t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"}):""}</div>`:"";
+const yazK=(k,s)=>{ const r=find(k); Kayit.ekle("tanzim",r?r.code:k,s); };
 function degis(k,fn){ const o=T[k]||(T[k]={m:{}}); o.m=o.m||{}; fn(o); saveT(); build(); if(TzSync.on) TzSync.later(); }
 const yeniId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const foto=(img)=>img?`<img src="${IMG2+esc(img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ni',textContent:'foto yok'}))">`:`<span class="ni">foto yok</span>`;
@@ -554,9 +561,9 @@ function tzRender(){
       <div class="tz-alt"><div class="tz-bas"><span><b>Malzemeler</b> ${tamam(k)?`<em class="ok">✓ hepsi girildi</em>`:ms.length?`<em>⚠ eksik olabilir</em>`:""}</span><span>${ms.length?(it.onizle?ms.length+" çeşit":biten+"/"+ms.length+" toplandı"):"henüz girilmedi"}</span></div>`;
     ms.forEach(m=>{ const top=(m.x.q||1)*(it.q||1);
       h+=`<div class="tz-m${ok(m.id)?" done":""}" data-id="${esc(m.id)}">${it.onizle?`<span></span>`:`<input type="checkbox" data-sec="${esc(m.id)}" ${ok(m.id)?"checked":""} aria-label="Toplandı">`}${foto(m.img)}
-        <div>${yerHtml(m.loc,m.r?m.r.code:"")}<div class="tp-nm">${esc(m.ad)}</div><div class="tp-cd">${m.x.c?esc(m.x.c):"elle yazıldı"}${it.q>1?` · 1 tanzimde ${m.x.q||1}`:""}${it.onizle?"":yeni(m.id,m.x.q||1)}</div>${notHtml(m.x.n,'data-not="m"')}</div>
+        <div>${yerHtml(m.loc,m.r?m.r.code:"")}<div class="tp-nm">${esc(m.ad)}</div><div class="tp-cd">${m.x.c?esc(m.x.c):"elle yazıldı"}${it.q>1?` · 1 tanzimde ${m.x.q||1}`:""}${it.onizle?"":yeni(m.id,m.x.q||1)}</div>${notHtml(m.x.n,'data-not="m"')}${kimHtml(m.x)}</div>
         <div class="tz-sag"><span class="tp-q">${top}</span><button type="button" class="tz-duz" data-duz>Düzenle</button></div></div>`; });
-    h+=`<div class="tz-alt-b"><button type="button" class="tp-b g" data-ekle>+ Malzeme ekle</button>${ms.length?"":`<button type="button" class="tp-b g" data-kop>Benzerinden kopyala</button>`}</div>${ms.length?`<label class="tz-hepsi${tamam(k)?" on":""}"><input type="checkbox" data-hepsi ${tamam(k)?"checked":""}>Malzemelerin hepsi eklendi</label>`:""}</div></article>`; });
+    h+=`<div class="tz-alt-b"><button type="button" class="tp-b g" data-ekle>+ Malzeme ekle</button>${ms.length?"":`<button type="button" class="tp-b g" data-kop>Benzerinden kopyala</button>`}</div>${ms.length?`<label class="tz-hepsi${tamam(k)?" on":""}"><input type="checkbox" data-hepsi ${tamam(k)?"checked":""}>Malzemelerin hepsi eklendi${tamam(k)&&kimGor()&&T[k].hk?` <small>👤 ${esc(T[k].hk)}</small>`:""}</label>`:""}</div></article>`; });
   $("tzo").innerHTML=h;
 }
 function pencere(html,cls){ document.querySelectorAll(".yerdlg").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="yerdlg tzdlg "+(cls||""); d.innerHTML=html; document.body.appendChild(d);
@@ -567,8 +574,8 @@ function notPenceresi(baslik,eski,kaydet){ const p=pencere(`<form><h4>Not</h4><d
   p.f.addEventListener("submit",e=>{e.preventDefault(); const v=a.value.replace(/\s+/g," ").trim(); p.kapat(); kaydet(v);}); }
 function duzenle(k,id){ const m=malz(k).find(x=>x.id===id); if(!m) return; const el=!m.r;
   const p=pencere(`<form><h4>${esc(m.ad)}</h4>${el?`<label>Ad<input name="a" maxlength="80" value="${esc(m.x.a||"")}"></label><label>Raf yeri<input name="y" maxlength="30" value="${esc(m.x.y||"")}" placeholder="örn. 5 G1"></label>`:""}<label>1 tanzimdeki adet<input name="q" type="number" min="1" max="999" inputmode="numeric" value="${m.x.q||1}"></label><label>Not<input name="n" maxlength="200" value="${esc(m.x.n||"")}" placeholder="örn. 3'te 1'i kullanılacak"></label><div class="yb"><button type="submit">Kaydet</button><button type="button" class="g" data-x>Vazgeç</button><button type="button" class="g sil" data-sil>Malzemeyi çıkar</button></div></form>`);
-  p.f.addEventListener("submit",e=>{e.preventDefault(); const g=x=>p.f.elements[x]; const y=Object.assign({},m.x,{q:adetOku(g("q").value),n:g("n").value.trim(),t:Date.now()}); if(el){ y.a=g("a").value.trim()||m.x.a; y.y=tr(g("y").value.trim()); } p.kapat(); degis(k,o=>{o.m[id]=y;});});
-  p.f.querySelector("[data-sil]").onclick=()=>{ p.kapat(); degis(k,o=>{o.m[id]={x:1,t:Date.now()};}); ytoast("Malzeme çıkarıldı"); }; }
+  p.f.addEventListener("submit",e=>{e.preventDefault(); const g=x=>p.f.elements[x]; const y=Object.assign({},m.x,{q:adetOku(g("q").value),n:g("n").value.trim(),t:Date.now(),k:kimAd()}); if(el){ y.a=g("a").value.trim()||m.x.a; y.y=tr(g("y").value.trim()); } p.kapat(); yazK(k,`${y.c?m.ad:y.a} değiştirildi: ${y.q} adet${y.n?", not: "+y.n:""}`); degis(k,o=>{o.m[id]=y;});});
+  p.f.querySelector("[data-sil]").onclick=()=>{ p.kapat(); yazK(k,m.ad+" çıkarıldı"); degis(k,o=>{o.m[id]={x:1,t:Date.now(),k:kimAd()};}); ytoast("Malzeme çıkarıldı"); }; }
 function ara(v,n){ const raw=v.trim(); if(raw.length<2) return []; const k=norm(raw), w=fold(raw).split(/\s+/).filter(Boolean);
   const a=rows.filter(r=>r.k===k||r.bc===raw), b=rows.filter(r=>!a.includes(r)&&(r.k.startsWith(k)||(w.length&&w.every(x=>r.kf.includes(x))))); return a.concat(b).slice(0,n); }
 const sonucHtml=r=>`<button type="button" class="tz-s" data-c="${esc(r.code)}">${foto(r.img)}<span><b>${esc(r.name)}</b><small>${esc(r.code)}${r.loc?" · "+esc(r.loc):""}</small></span></button>`;
@@ -581,28 +588,28 @@ function ekle(k){ const ana=find(k); let sec=null;
     f.querySelector(".tz-secili").innerHTML=`${foto(r?r.img:"")}<b>${esc(sec.a)}</b>`; f.querySelector("[data-elle]:not(.tz-s)").hidden=!!r; son.innerHTML=""; kutu.hidden=false; btn.disabled=false; g("q").focus(); g("q").select(); });
   f.addEventListener("submit",e=>{ e.preventDefault(); if(!sec) return; const s=sec, ayni=s.c&&malz(k).find(m=>norm(m.x.c)===norm(s.c)); const q=adetOku(g("q").value), n=g("n").value.trim(), y=tr(g("y").value.trim());
     if(ayni){ ytoast("Bu malzeme zaten var, Düzenle'den adedini değiştir"); return; }
-    degis(k,o=>{ o.m[yeniId()]=Object.assign({c:s.c,a:s.a,q,n,t:Date.now()},s.c?{}:{y}); }); ytoast("✓ Eklendi: "+s.a); g("s").value=""; g("q").value="1"; g("n").value=""; g("y").value=""; sifir(); g("s").focus(); });
+    yazK(k,`${s.a} eklendi: ${q} adet${n?", not: "+n:""}`); degis(k,o=>{ o.m[yeniId()]=Object.assign({c:s.c,a:s.a,q,n,t:Date.now(),k:kimAd()},s.c?{}:{y}); }); ytoast("✓ Eklendi: "+s.a); g("s").value=""; g("q").value="1"; g("n").value=""; g("y").value=""; sifir(); g("s").focus(); });
 }
 function kopyala(k){ const kay=Object.keys(T).filter(x=>x!==k&&malz(x).length).map(x=>({x,r:find(x),n:malz(x).length})).filter(o=>o.r);
   const p=pencere(`<form><h4>Benzerinden kopyala</h4><div class="yn">Malzemeler kopyalanır, sonra farklı olanı değiştirirsin.</div><input name="s" placeholder="Tanzim ara" autocomplete="off" aria-label="Tanzim ara"><div class="tz-son"></div><div class="yb"><button type="button" class="g" data-x>Kapat</button></div></form>`), son=p.f.querySelector(".tz-son");
   const ciz=()=>{ const w=fold(p.f.elements.s.value).split(/\s+/).filter(Boolean), l=kay.filter(o=>w.every(x=>o.r.kf.includes(x)||tr(o.r.code).includes(x))).slice(0,30); son.innerHTML=l.length?l.map(o=>sonucHtml(o.r).replace("</small>",` · ${o.n} malzeme</small>`)).join(""):`<p class="yn">${kay.length?"Bulunamadı.":"Henüz içeriği girilmiş başka tanzim yok."}</p>`; };
   ciz(); p.f.elements.s.addEventListener("input",ciz); p.f.addEventListener("submit",e=>e.preventDefault());
-  son.addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; const src=malz(norm(b.dataset.c)); p.kapat(); degis(k,o=>{ src.forEach(m=>{ o.m[yeniId()]=Object.assign({},m.x,{t:Date.now()}); }); }); ytoast(`✓ ${src.length} malzeme kopyalandı`); }); }
-$("tzo").addEventListener("change",e=>{ if(e.target.matches("[data-hepsi]")){ const v=e.target.checked; degis(e.target.closest(".tz-k").dataset.k,o=>{o.h=v;o.ht=Date.now();}); return; } const c=e.target.closest("[data-sec]"); if(!c) return; const kart=c.closest(".tz-k").dataset.kart, it=tzItems.find(x=>x.k===kart); if(!it) return;
+  son.addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; const src=malz(norm(b.dataset.c)); p.kapat(); yazK(k,`${b.dataset.c} içeriği kopyalandı (${src.length} malzeme)`); degis(k,o=>{ src.forEach(m=>{ o.m[yeniId()]=Object.assign({},m.x,{t:Date.now(),k:kimAd()}); }); }); ytoast(`✓ ${src.length} malzeme kopyalandı`); }); }
+$("tzo").addEventListener("change",e=>{ if(e.target.matches("[data-hepsi]")){ const v=e.target.checked; const k=e.target.closest(".tz-k").dataset.k; yazK(k,v?"malzemelerin hepsi eklendi işaretlendi":"“hepsi eklendi” işareti kaldırıldı"); degis(k,o=>{o.h=v;o.ht=Date.now();o.hk=kimAd();}); return; } const c=e.target.closest("[data-sec]"); if(!c) return; const kart=c.closest(".tz-k").dataset.kart, it=tzItems.find(x=>x.k===kart); if(!it) return;
   it.lines.forEach(l=>c.checked?tzPick.add(l+"|"+c.dataset.sec):tzPick.delete(l+"|"+c.dataset.sec)); savePick(); tzRender(); });
 $("tzo").addEventListener("click",e=>{ const kart=e.target.closest(".tz-k"); if(!kart) return; const k=kart.dataset.k, mid=e.target.closest(".tz-m")?.dataset.id, y=e.target.closest(".tp-yer");
   if(y) return yerDlg(y.dataset.code); if(e.target.closest("[data-ekle]")) return ekle(k); if(e.target.closest("[data-kop]")) return kopyala(k); if(e.target.closest("[data-duz]")) return duzenle(k,mid);
-  const nb=e.target.closest("[data-not]"); if(nb){ if(nb.dataset.not==="ana"){ const r=find(k); notPenceresi(r?r.name:k,T[k]&&T[k].n,v=>degis(k,o=>{o.n=v;o.nt=Date.now();})); } else { const m=malz(k).find(x=>x.id===mid); if(m) notPenceresi(m.ad,m.x.n,v=>degis(k,o=>{o.m[mid]=Object.assign({},m.x,{n:v,t:Date.now()});})); } } });
+  const nb=e.target.closest("[data-not]"); if(nb){ if(nb.dataset.not==="ana"){ const r=find(k); notPenceresi(r?r.name:k,T[k]&&T[k].n,v=>{ yazK(k,v?"tanzim notu: "+v:"tanzim notu silindi"); degis(k,o=>{o.n=v;o.nt=Date.now();o.nk=kimAd();}); }); } else { const m=malz(k).find(x=>x.id===mid); if(m) notPenceresi(m.ad,m.x.n,v=>{ yazK(k,`${m.ad} notu: ${v||"silindi"}`); degis(k,o=>{o.m[mid]=Object.assign({},m.x,{n:v,t:Date.now(),k:kimAd()});}); }); } } });
 $("tzq").addEventListener("input",()=>{ const l=ara($("tzq").value,40); l.sort((a,b)=>tanzimMi(b.code)-tanzimMi(a.code)); $("tzs").innerHTML=l.slice(0,10).map(sonucHtml).join(""); if(!$("tzq").value.trim()&&tzAcik){ tzAcik=""; tzRender(); } });
 $("tzs").addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; tzAcik=b.dataset.c; $("tzs").innerHTML=""; tzRender(); const c=[...document.querySelectorAll(".tz-k")].find(x=>x.dataset.k===norm(tzAcik)); if(c) c.scrollIntoView({block:"center"}); });
 $("src").addEventListener("input",save);
 build(); TzSync.start();
-const YOL="data/siparisler.json", ESKI_DK=60; let autoBusy=false, lastUpdated="";
+const YOL="data/siparisler.json", ESKI_DK=()=>Math.max(20,Number(Ayar.al("toplama-otomatik","eskiDk",60))||60); let autoBusy=false, lastUpdated="";
 function sure(dk){ return dk<60?dk+" dakika":dk<1440?Math.floor(dk/60)+" saat":Math.floor(dk/1440)+" gün"; }
 function showUpdated(){
  const t=Date.parse(lastUpdated), ok=Number.isFinite(t), dk=ok?Math.max(0,Math.floor((Date.now()-t)/60000)):null, e=$("autoEski");
  $("autoUpdated").textContent=ok?"Son güncelleme: "+new Date(t).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" ("+sure(dk)+" önce)":"Son güncelleme: bilinmiyor";
- e.hidden=ok&&dk<ESKI_DK;
+ e.hidden=ok&&dk<ESKI_DK();
  e.textContent=ok?"⚠ LİSTE ESKİ: "+sure(dk)+" önce güncellendi. Yeni siparişler eksik olabilir, bu listeyle toplama.":"⚠ LİSTE ALINAMADI: bu listeyle toplama.";
  $("tzEski").hidden=e.hidden; $("tzEski").textContent=e.textContent;
 }
@@ -650,8 +657,10 @@ function show(t){ tabs.forEach(b=>b.classList.toggle("on",b.dataset.t===t)); $("
   document.querySelector("header .field").hidden=t!=="bul"; document.querySelector("header .hint").hidden=t!=="bul";
   try{localStorage.setItem("paketci-otomatik-sekme",t)}catch(e){} if(t==="bul") q.focus(); }
 tabs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.t)));
-let first="tp"; try{first=localStorage.getItem("paketci-otomatik-sekme")||"tp"}catch(e){} if(location.hash==="#toplama") first="tp";
+let first="tp"; try{first=localStorage.getItem("paketci-otomatik-sekme")||"tp"}catch(e){} const ac=Ayar.al("toplama-otomatik","acilis","son"); if(ac!=="son") first=ac; if(location.hash==="#toplama") first="tp"; if(!["bul","tp","tz"].includes(first)) first="tp";
 show(first);
+function ayarKur(){ const f=Ayar.al("toplama-otomatik","foto",true), e=Ayar.al("toplama-otomatik","elle",true); document.querySelector(".tp-photo").hidden=!f; for(const x of [document.querySelector("label[for=src]"),$("src")]) x.hidden=!e; $("mk").hidden=$("cl").hidden=!e; build(); showUpdated(); }
+ayarKur(); Ayar.cek().then(x=>{ if(x) ayarKur(); }).catch(()=>{}); window.addEventListener("ycs-ayar",ayarKur);
 })();
 
 /* ---------- Sipariş kağıdı fotoğrafından okuma (OCR) ---------- */
@@ -783,6 +792,9 @@ document.head.appendChild(st);
 const brand=document.querySelector(".brand");
 const btn=document.createElement("button"); btn.type="button"; btn.className="upd-btn"; btn.textContent="Listeyi güncelle";
 brand.appendChild(btn);
+const ab=document.createElement("button"); ab.type="button"; ab.className="upd-btn"; ab.textContent="⚙ Ayarlar"; btn.before(ab);
+ab.addEventListener("click",()=>{ const d=document.createElement("div"); d.className="yerdlg ayardlg"; d.innerHTML=`<div class="ap"><div class="ab"><h4>Paketçi Ürün Bulucu ayarları</h4><button type="button" class="g" data-x>Kapat</button></div><div class="ai"></div><a href="../ayarlar/">Bütün ayarlar →</a></div>`; document.body.appendChild(d);
+  YCSAyar.sadece=["tanzim","yer","urun"]; YCSAyar.ciz(d.querySelector(".ai"),[["",["toplama-otomatik","kayit","kullanici"]]],"toplama-otomatik"); d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-x]")) d.remove(); }); });
 const box=document.createElement("section"); box.className="upd"; box.hidden=true;
 box.innerHTML=`<h2>Ürün listesini güncelle</h2>
 <label class="file">1. T-Soft ürün dışa aktarımı (CSV) <small>T-Soft panel › İçe / Dışa Aktarım › Ürünler sayfasında Şablon olarak “YCS Panel”i seçip Dışa Aktar ile indirdiğin dosya. Zorunlu.</small><input type="file" id="u-ts" accept=".csv,text/csv"></label>
@@ -790,6 +802,7 @@ box.innerHTML=`<h2>Ürün listesini güncelle</h2>
 <button type="button" class="go" id="u-go" disabled>Güncel listeyi hazırla</button>
 <div class="res" id="u-res"></div>`;
 document.querySelector("header").after(box);
+if(location.hash==="#guncelle") setTimeout(()=>{box.hidden=false;box.scrollIntoView({block:"start"});},300);
 btn.addEventListener("click",()=>{box.hidden=!box.hidden; if(!box.hidden) box.scrollIntoView({block:"start"});});
 const $=id=>document.getElementById(id);
 $("u-ts").addEventListener("change",()=>{$("u-go").disabled=!$("u-ts").files.length;});
@@ -892,7 +905,7 @@ $("u-go").addEventListener("click",async()=>{
     if(window.__tpRebuild) window.__tpRebuild();
     if(tek) $("u-yay").addEventListener("click",async()=>{
       const b=$("u-yay"), m=$("u-ymsg"); b.disabled=true; b.textContent="Yayınlanıyor…"; m.textContent="";
-      try{ await SenkronDK.urunYayinla(json); b.remove(); m.innerHTML=`<p class="ok">✓ Yayınlandı. Telefonlarda birkaç dakika içinde görünür.</p>`; }
+      try{ await SenkronDK.urunYayinla(json); Kayit.ekle("urun","Ürün listesi",next.length+" ürünle yayınlandı"); b.remove(); m.innerHTML=`<p class="ok">✓ Yayınlandı. Telefonlarda birkaç dakika içinde görünür.</p>`; }
       catch(e){ b.disabled=false; b.textContent="Tekrar dene"; m.innerHTML=`<p class="err">${String(e.message||e).replace(/</g,"&lt;")}</p><p>Olmazsa elle yükle:</p>${elle}`; }
     });
   }catch(e){ res.innerHTML=`<p class="err">${String(e.message||e).replace(/</g,"&lt;")}</p>`; }

@@ -70,14 +70,15 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
     <div id="on"></div>
   </section>
 </main></div>
-<script src="../ortak.js"></script>
+<script src="../ortak.js?v=20270102"></script>
 <script>
 (function(){
 "use strict";
 if(!Oturum.loggedIn()){ location.replace(Oturum.ROOT+"?git=video-ekleme"); return; }
 const $=id=>document.getElementById(id);
 $("app").hidden=false;
-let sonId="";
+const yonKur=()=>{ const r=document.querySelector("input[name=yon][value="+(Ayar.al("video-ekleme","yon","dik")==="yatay"?"yatay":"dik")+"]"); if(r&&!sonId) r.checked=true; };
+let sonId=""; yonKur(); Ayar.cek().then(x=>{ if(x) yonKur(); }).catch(()=>{});
 function videoId(s){
   s=(s||"").trim();
   if(/^[\w-]{11}$/.test(s)) return s;

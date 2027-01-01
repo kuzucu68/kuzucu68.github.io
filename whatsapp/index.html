@@ -127,7 +127,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="../ortak.js"></script>
+<script src="../ortak.js?v=20270102"></script>
 <script>
 (function(){
 "use strict";
@@ -524,7 +524,7 @@ $("sadeceIzinli").addEventListener("change",ciz);
 $("yenile").addEventListener("click",yukle);
 
 function cikis(){ sifre=""; ls.del("ycs-wa-sifre"); ss.del("ycs-wa-sifre"); $("ana").hidden=true; $("tabs").hidden=true; $("giris").hidden=false; }
-function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; ciz(); yukle(); yorumYukle(); gelenAktar(); }
+function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; if(location.hash==="#ayarlar") sekme("ayarlar"); else ciz(); yukle(); yorumYukle(); gelenAktar(); }
 $("gf").addEventListener("submit",async e=>{
   e.preventDefault(); const b=$("gb"); b.disabled=true; $("ge").textContent="";
   sifre=$("gs").value;
