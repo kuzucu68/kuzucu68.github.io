@@ -57,6 +57,23 @@
 
 .logout{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:6px 10px;font:500 .8rem var(--f-body);cursor:pointer;z-index:20}
 .tp-eski{background:#b3261e;color:#fff;border-radius:16px;padding:16px;margin:0 0 14px;font-size:20px;font-weight:800;line-height:1.35}.tp-eski[hidden]{display:none}.tp-yeni{color:#ffd166;font-weight:800}
+
+.tz-git{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--accent);font:700 .95rem var(--f-body);text-align:left;cursor:pointer}.tz-git[hidden]{display:none}
+#tzo{display:grid;gap:14px}#tzq,.tzdlg input,.tzdlg textarea{width:100%;font:500 1rem var(--f-body)!important;text-transform:none!important;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+.tz-k{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.tz-k.bitti{border-color:var(--ok)}.tz-k.bitti .tz-ana{opacity:.55}.tz-k.bitti .tz-ana .tp-nm{text-decoration:line-through}
+.tz-ana,.tz-m{display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px}.tz-ana .tp-nm{font-weight:600}
+.tz-m{grid-template-columns:auto 52px minmax(0,1fr) auto;padding:10px 12px;border-top:1px solid var(--line)}.tz-m.done>*:not(input):not(.tz-sag){opacity:.5}.tz-m.done .tp-nm{text-decoration:line-through}
+.tz-ana>input,.tz-m>input{width:28px;height:28px;accent-color:var(--ok)}.tz-ana img,.tz-ana .ni{width:64px;height:64px}.tz-m img,.tz-m .ni,.tz-s img,.tz-s .ni,.tz-secili img,.tz-secili .ni{width:52px;height:52px}
+:is(.tz-k,.tz-s,.tz-secili) img{object-fit:cover;border-radius:10px;background:#fff}:is(.tz-k,.tz-s,.tz-secili) .ni{display:grid;place-items:center;border-radius:10px;font-size:.68rem;color:var(--muted);background:var(--soft);text-align:center}
+.tz-alt{margin-left:18px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--soft) 35%,transparent)}.tz-bas{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-size:.85rem;color:var(--muted)}.tz-bas b{color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.tz-not{display:inline-block;margin-top:5px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--muted);font:600 .82rem var(--f-body);padding:5px 9px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.tz-not.var{border:0;background:#ffd166;color:#3a2600;font-size:.92rem}
+.tz-sag{display:grid;gap:6px;justify-items:center}.tz-duz{border:0;background:none;color:var(--accent);font:600 .8rem var(--f-body);padding:6px 4px;cursor:pointer;text-decoration:underline}.tz-alt-b{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line)}
+.tz-son{display:grid;gap:6px;max-height:42vh;overflow:auto}.tz-son:empty{display:none}.tz-s{display:grid!important;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line)!important;border-radius:12px!important;padding:6px!important;background:var(--card)!important;color:var(--fg)!important;box-shadow:none!important;cursor:pointer}.tz-s b{display:block;font:600 .9rem var(--f-body)}.tz-s small{font:500 .78rem var(--f-code);color:var(--muted)}
+.tzdlg form{max-height:92vh;overflow:auto;width:min(460px,100%)!important}.tzdlg label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}.tzdlg label[hidden],.tz-sec[hidden]{display:none}.tz-sec{display:grid;gap:10px}.tz-secili{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.tzdlg .sil{color:#d9534f!important}.tzdlg button:disabled{opacity:.45}
+.tz-bas em{font-style:normal;font-weight:700;color:#c77700;margin-left:6px}.tz-bas em.ok{color:var(--ok)}.tz-uyar{margin:0;padding:10px 14px;border-radius:12px;background:#ffd166;color:#3a2600;font-weight:600;font-size:.92rem}
+.tz-hepsi{display:flex;align-items:center;gap:10px;margin:0 12px 12px;padding:11px 12px;border:1.5px dashed var(--line);border-radius:12px;font:600 .95rem var(--f-body);cursor:pointer}.tz-hepsi input{width:24px;height:24px;accent-color:var(--ok)}.tz-hepsi.on{border:1.5px solid var(--ok);color:var(--ok)}
+@media(max-width:430px){.tabs button{font-size:.84rem!important;padding-inline:4px!important}.tz-alt{margin-left:8px}}
+@media print{.tz-alt-b,.tz-hepsi,.tz-duz,#tz>.tp-panel,.tz-git,.tz-not:not(.var){display:none!important}}
 </style></head><body>
 <title>Paketçi Ürün Bulucu Otomatik</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -251,7 +268,7 @@ main{display:grid;gap:14px}
 <div class="wrap" lang="tr" id="app" hidden>
   <header>
     <div class="brand"><a class="back" href="../">← Uygulamalar</a><h1>Paketçi Ürün Bulucu Otomatik</h1><span class="count" id="count"></span></div>
-    <div class="tabs" role="tablist"><button type="button" data-t="bul">Ürün Bul</button><button type="button" data-t="tp">Toplama Listesi</button></div>
+    <div class="tabs" role="tablist"><button type="button" data-t="bul">Ürün Bul</button><button type="button" data-t="tp">Toplama Listesi</button><button type="button" data-t="tz">Tanzimler<span id="tzSay"></span></button></div>
     <div class="field">
       <input id="q" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Kod, barkod veya ürün adı yaz" aria-label="Ürün kodu, barkod veya ürün adı">
       <button id="clear" type="button">Sil</button>
@@ -277,7 +294,13 @@ main{display:grid;gap:14px}
       <button class="tp-b g" id="pr" type="button">Yazdır</button>
     </div>
   </div>
+  <button class="tz-git" id="tzGit" type="button" hidden></button>
   <div id="tpo" class="tp-raf"></div>
+</section>
+<section class="tp" id="tz" hidden>
+  <div class="tp-eski" id="tzEski" role="alert" hidden></div>
+  <div class="tp-panel"><b>Tanzimler</b><p class="hint">Siparişteki tanzimler burada, altında içindeki malzemeler. Bir kez girilen içerik sonraki siparişlerde kendiliğinden gelir.</p><input id="tzq" type="text" autocomplete="off" placeholder="Tanzim ara, içeriğini önceden gir" aria-label="Tanzim ara"><div id="tzs" class="tz-son"></div></div>
+  <div id="tzo"></div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -396,15 +419,15 @@ try{localStorage.removeItem("toplama-otomatik-barkod-v2")}catch(e){}
 function saveImported(){try{localStorage.setItem(AK2,JSON.stringify({orders:autoOrders,picked:[...importedPicked]}))}catch(e){}}
 function autoItems(){ const m=new Map();
   for(const o of autoOrders) for(const [code,n] of o.l){ const r=find(code), id="auto:"+norm(code);
-    if(!m.has(id)) m.set(id,Object.assign({},r||{name:"Ürün listede bulunamadı",code,loc:"",img:""},{k:id,auto:true,q:0,left:0,lines:[],pf:{}}));
-    const it=m.get(id), key=o.i+"|"+norm(code); it.q+=n; if(!importedPicked.has(key)) it.left+=n; it.lines.push(key); it.pf[o.p]=(it.pf[o.p]||0)+n; }
+    if(!m.has(id)) m.set(id,Object.assign({},r||{name:"Ürün listede bulunamadı",code,loc:"",img:""},{k:id,auto:true,q:0,left:0,lines:[],ln:[],pf:{}}));
+    const it=m.get(id), key=o.i+"|"+norm(code); it.q+=n; if(!importedPicked.has(key)) it.left+=n; it.lines.push(key); it.ln.push(n); it.pf[o.p]=(it.pf[o.p]||0)+n; }
   return [...m.values()]; }
 const KEY="toplama-otomatik-v1"; let picked=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s){$("src").value=s.src||""; picked=new Set(s.picked||[]);}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({src:$("src").value,picked:[...picked]}))}catch(e){}}
 function find(tok){ const t=tok.replace(/^["'(]+|["'),:]+$/g,""); if(!t) return null; if(/^\d{8,14}$/.test(t)&&byBc.has(t)) return byBc.get(t); return byCode.get(norm(t))||null; }
 function qtyOf(line){ const m=line.match(/(?:^|\s)(\d{1,3})\s*(?:adet|ad\.?|x|×)(?=\s|$)/i)||line.match(/(?:^|\s)(?:x|×)\s*(\d{1,3})(?=\s|$)/i)||line.match(/adet\s*[:=]?\s*(\d{1,3})/i); return m?Math.max(1,parseInt(m[1],10)):null; }
-function lk(l){ const m=(l||"").split("·")[0].trim().match(/^(\d+)\s*([A-ZÇĞİÖŞÜ]*)\s*(\d*)/i); if(!m) return [9999,"~",0]; return [parseInt(m[1],10),tr(m[2]||"~"),parseInt(m[3]||"0",10)]; }
+function lk(l){ const m=(l||"").split("·")[0].trim().match(/^(\d+)\s*([A-ZÇĞİÖŞÜ]*)\s*(\d*)/i); if(!m) return (l||"").trim()?[9999,tr(l.trim()),0]:[10000,"~",0]; return [parseInt(m[1],10),tr(m[2]||"~"),parseInt(m[3]||"0",10)]; }
 function cmp(a,b){const x=lk(a.loc),y=lk(b.loc);for(let i=0;i<3;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return a.name.localeCompare(b.name,"tr");}
 function build(){
   const totals=new Map(), unknown=[];
@@ -417,11 +440,14 @@ function build(){
   }
   const manual=[...totals.entries()].map(([r,qn])=>Object.assign({},r,{q:qn}));
   const auto=autoItems();
-  render([...manual,...auto].sort(cmp),unknown);
+  manual.forEach(i=>{ i.lines=["elle|"+i.k]; i.ln=[i.q]; });
+  const hepsi=[...manual,...auto].sort(cmp); tzItems=hepsi.filter(i=>tanzimMi(i.code)); tzRender();
+  const git=$("tzGit"); git.hidden=!tzItems.length; git.textContent=`🌿 ${tzItems.length} çeşit tanzim ayrı sekmede → Tanzimler`;
+  render(hepsi.filter(i=>!tanzimMi(i.code)),unknown);
 }
 function render(items,unknown){
   const out=$("tpo");
-  if(!items.length&&!unknown.length){ out.innerHTML=`<p class="hint">Liste boş. Sipariş satırlarını yapıştırıp “Listeyi oluştur”a bas.</p>`; return; }
+  if(!items.length&&!unknown.length){ out.innerHTML=tzItems.length?"":`<p class="hint">Liste boş. Sipariş satırlarını yapıştırıp “Listeyi oluştur”a bas.</p>`; return; }
   const tot=items.reduce((a,b)=>a+b.q,0);
   let h=`<div class="tp-panel"><div class="tp-sum"><span><b>${items.length}</b> çeşit</span><span><b>${tot}</b> adet</span><span id="tpd"></span></div><div class="tp-prog"><div id="tpg"></div></div></div>`;
   let cur=null;
@@ -443,7 +469,7 @@ function render(items,unknown){
 function prog(){ const all=$("tpo").querySelectorAll(".tp-it"), d=$("tpo").querySelectorAll(".tp-it.done"), g=$("tpg"); if(!g) return; g.style.width=(all.length?d.length/all.length*100:0)+"%"; $("tpd").textContent=d.length===all.length&&all.length?"Hepsi toplandı ✓":`${d.length}/${all.length} toplandı`; }
 
 /* raf yeri gir: "—" butonuna bas ya da ürünü basılı tut */
-window.__tpRebuild=function(){ try{ if($("src").value.trim()||document.querySelector(".tp-it")) build(); }catch(e){} };
+window.__tpRebuild=function(){ try{ build(); }catch(e){} };
 function yerDlg(code){
   if(!window.__setLoc||document.querySelector(".yerdlg")) return;
   const r=window.__rowOf?window.__rowOf(code):null; if(!r) return;
@@ -480,11 +506,97 @@ document.getElementById("out").addEventListener("click",e=>{ const b=e.target.cl
   const qi=b.parentElement.querySelector(".addq"); const qn=Math.max(1,parseInt(qi&&qi.value,10)||1);
   window.__tpAdd(b.dataset.code,qn); if(window.__toast) window.__toast(`${b.dataset.code} × ${qn} toplama listesine eklendi`);
   b.textContent="✓ Eklendi"; setTimeout(()=>{b.textContent="+ Toplama listesine ekle";},1500); });
-$("mk").addEventListener("click",()=>{picked.clear();save();build();});
-$("cl").addEventListener("click",()=>{$("src").value="";picked.clear();save();build();$("src").focus();});
+const elleSil=()=>{ tzPick=new Set([...tzPick].filter(k=>!k.startsWith("elle|"))); savePick(); };
+$("tzGit").addEventListener("click",()=>{ show("tz"); window.scrollTo({top:0}); });
+$("mk").addEventListener("click",()=>{picked.clear();elleSil();save();build();});
+$("cl").addEventListener("click",()=>{$("src").value="";picked.clear();elleSil();save();build();$("src").focus();});
 $("pr").addEventListener("click",()=>window.print());
+/* ---------- Tanzimler: ana ürün + içindeki malzemeler ----------
+   İçerik bir kez girilir, ortak kayıtta (veri dalı, data/tanzimler.json, şifreli) durur ve her siparişte kendiliğinden açılır.
+   T[kod]={n:not, nt:notun zamanı, h:malzemelerin hepsi girildi mi, ht:onun zamanı, m:{id:{c:kod|"", a:ad, y:elle raf, q:1 tanzimdeki adet, n:not, t:zaman, x:silindi}}} — her malzeme ayrı birleşir. */
+const TK="tanzim-v1", TY="data/tanzimler.json", TP="tanzim-secim-v1";
+let T={}, tzPick=new Set(), tzItems=[], tzAcik="";
+try{T=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){} try{tzPick=new Set(JSON.parse(localStorage.getItem(TP)||"[]"))}catch(e){}
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}}, savePick=()=>{try{localStorage.setItem(TP,JSON.stringify([...tzPick]))}catch(e){}};
+function mergeT(dst,src){ let ch=false; for(const k in (src||{})){ const a=src[k]; if(!a||typeof a!=="object") continue; const b=dst[k]||(dst[k]={m:{}}); b.m=b.m||{};
+  if((a.nt||0)>(b.nt||0)){ b.n=a.n||""; b.nt=a.nt; ch=true; } if((a.ht||0)>(b.ht||0)){ b.h=!!a.h; b.ht=a.ht; ch=true; }
+  for(const id in (a.m||{})){ const x=a.m[id]; if(x&&typeof x==="object"&&(!b.m[id]||(x.t||0)>(b.m[id].t||0))){ b.m[id]=x; ch=true; } } } return ch; }
+const malz=k=>Object.entries((T[k]&&T[k].m)||{}).filter(([,x])=>!x.x).map(([id,x])=>{ const r=x.c?find(x.c):null; return {id,x,r,ad:r?r.name:(x.a||x.c),loc:r?r.loc:(x.y||""),img:r?r.img:"",name:r?r.name:(x.a||"")}; }).sort(cmp);
+const tamam=k=>!!(T[k]&&T[k].h)&&malz(k).length>0;
+const tanzimMi=code=>/^ycstanzim/i.test(code)||malz(norm(code)).length>0;
+const TzSync={on:false,busy:false,tekrar:false,tm:null,msg:"",
+  async start(){ if(!window.SenkronDK) return; this.on=await SenkronDK.hazirMi(); if(!this.on){ this.msg="Sadece bu cihazda kayıtlı (ortak kayıt açılamadı)."; build(); return; }
+    await this.pull(); if(Object.keys(T).length) this.later(); setInterval(()=>{ if(!document.hidden) this.pull(); },60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) this.pull(); }); },
+  async pull(){ if(!this.on||this.busy) return; try{ const r=await SenkronDK.oku(TY); if(r.data&&mergeT(T,r.data)){ saveT(); build(); } this.msg=""; }catch(e){ this.msg="Ortak kayda ulaşılamadı: "+(e.message||e); } },
+  later(){ if(!this.on) return; clearTimeout(this.tm); this.tm=setTimeout(()=>this.push(),700); },
+  async push(){ if(!this.on) return; if(this.busy){ this.tekrar=true; return; } this.busy=true;
+    try{ let ok=false; for(let i=0;i<5&&!ok;i++){ const r=await SenkronDK.oku(TY), base=r.data||{}; if(r.data&&mergeT(T,r.data)){ saveT(); build(); } if(!mergeT(base,T)){ ok=true; break; } const w=await SenkronDK.yaz(TY,base,r.sha,"tanzim içeriği"); ok=!w.conflict; } if(!ok) throw Error("meşgul"); this.msg=""; }
+    catch(e){ this.msg="Kaydedilemedi: "+(e.message||e); ytoast("⚠ Bu cihaza kaydedildi ama ortak kayda gönderilemedi, tekrar denenecek"); setTimeout(()=>this.later(),15000); }
+    this.busy=false; if(this.tekrar){ this.tekrar=false; this.later(); } }
+};
+function degis(k,fn){ const o=T[k]||(T[k]={m:{}}); o.m=o.m||{}; fn(o); saveT(); build(); if(TzSync.on) TzSync.later(); }
+const yeniId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const foto=(img)=>img?`<img src="${IMG2+esc(img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ni',textContent:'foto yok'}))">`:`<span class="ni">foto yok</span>`;
+const yerHtml=(loc,code)=>loc?`<span class="tp-loc">${esc(loc)}</span>`:code?`<button type="button" class="tp-loc tp-yer" data-code="${esc(code)}">— <small>+ yer gir</small></button>`:`<span class="tp-loc">—</span>`;
+const notHtml=(n,d)=>`<button type="button" class="tz-not${n?" var":""}" ${d}>${n?"📝 "+esc(n):"+ not"}</button>`;
+function tzRender(){
+  const say=$("tzSay"); say.textContent=tzItems.length?` (${tzItems.length})`:"";
+  const list=tzItems.slice(); const ak=tzAcik&&find(tzAcik);
+  if(ak&&!list.some(i=>norm(i.code)===norm(ak.code))) list.unshift(Object.assign({},ak,{k:"ac",q:0,lines:[],onizle:true}));
+  let h=""; if(TzSync.msg) h+=`<p class="hint">${esc(TzSync.msg)}</p>`;
+  const eksik=tzItems.filter(i=>!tamam(norm(i.code))).length; if(eksik) h+=`<p class="tz-uyar">⚠ ${eksik} tanzimin malzemeleri henüz tamamlanmadı.</p>`;
+  if(!list.length) h+=`<div class="tp-panel"><p class="hint">Şu an tanzim siparişi yok. İçerik hazırlamak için yukarıdan tanzim arayabilirsin.</p></div>`;
+  list.forEach(it=>{ const k=norm(it.code), ms=malz(k), n=(T[k]&&T[k].n)||"", ana=it.lines.length>0&&it.lines.every(l=>tzPick.has(l+"|ana")), ok=id=>it.lines.length>0&&it.lines.every(l=>tzPick.has(l+"|"+id)), biten=ms.filter(m=>ok(m.id)).length, yeni=(id,q)=>{ const x=it.lines.reduce((a,l,i)=>a+(tzPick.has(l+"|"+id)?0:it.ln[i]),0); return x>0&&x<it.q?` · <span class="tp-yeni">${x*q} adet yeni geldi</span>`:""; };
+    h+=`<article class="tz-k${ana?" bitti":""}" data-k="${esc(k)}" data-kart="${esc(it.k)}"><div class="tz-ana">
+      ${it.onizle?`<span></span>`:`<input type="checkbox" data-sec="ana" ${ana?"checked":""} aria-label="Tanzim hazır">`}${foto(it.img)}
+      <div>${yerHtml(it.loc,it.code)}<div class="tp-nm">${esc(it.name)}</div><div class="tp-cd">${esc(it.code)}${it.pf?" · "+esc(Object.entries(it.pf).map(([p,x])=>p+" "+x).join(" + ")):it.onizle?" · siparişte yok":""}${it.onizle?"":yeni("ana",1)}</div>${notHtml(n,'data-not="ana"')}</div>
+      <span class="tp-q">${it.onizle?"–":it.q}</span></div>
+      <div class="tz-alt"><div class="tz-bas"><span><b>Malzemeler</b> ${tamam(k)?`<em class="ok">✓ hepsi girildi</em>`:ms.length?`<em>⚠ eksik olabilir</em>`:""}</span><span>${ms.length?(it.onizle?ms.length+" çeşit":biten+"/"+ms.length+" toplandı"):"henüz girilmedi"}</span></div>`;
+    ms.forEach(m=>{ const top=(m.x.q||1)*(it.q||1);
+      h+=`<div class="tz-m${ok(m.id)?" done":""}" data-id="${esc(m.id)}">${it.onizle?`<span></span>`:`<input type="checkbox" data-sec="${esc(m.id)}" ${ok(m.id)?"checked":""} aria-label="Toplandı">`}${foto(m.img)}
+        <div>${yerHtml(m.loc,m.r?m.r.code:"")}<div class="tp-nm">${esc(m.ad)}</div><div class="tp-cd">${m.x.c?esc(m.x.c):"elle yazıldı"}${it.q>1?` · 1 tanzimde ${m.x.q||1}`:""}${it.onizle?"":yeni(m.id,m.x.q||1)}</div>${notHtml(m.x.n,'data-not="m"')}</div>
+        <div class="tz-sag"><span class="tp-q">${top}</span><button type="button" class="tz-duz" data-duz>Düzenle</button></div></div>`; });
+    h+=`<div class="tz-alt-b"><button type="button" class="tp-b g" data-ekle>+ Malzeme ekle</button>${ms.length?"":`<button type="button" class="tp-b g" data-kop>Benzerinden kopyala</button>`}</div>${ms.length?`<label class="tz-hepsi${tamam(k)?" on":""}"><input type="checkbox" data-hepsi ${tamam(k)?"checked":""}>Malzemelerin hepsi eklendi</label>`:""}</div></article>`; });
+  $("tzo").innerHTML=h;
+}
+function pencere(html,cls){ document.querySelectorAll(".yerdlg").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="yerdlg tzdlg "+(cls||""); d.innerHTML=html; document.body.appendChild(d);
+  const kapat=()=>d.remove(); d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-x]")) kapat(); }); d.addEventListener("keydown",e=>{ if(e.key==="Escape") kapat(); }); return {d,kapat,f:d.querySelector("form")}; }
+const adetOku=v=>Math.min(999,Math.max(1,parseInt(v,10)||1));
+function notPenceresi(baslik,eski,kaydet){ const p=pencere(`<form><h4>Not</h4><div class="yn">${esc(baslik)}</div><textarea maxlength="200" rows="3" placeholder="örn. 3'te 1'i kullanılacak">${esc(eski||"")}</textarea><div class="yb"><button type="submit">Kaydet</button><button type="button" class="g" data-x>Vazgeç</button></div><div class="yn">Not bu tanzimde kalıcı durur, sonraki siparişlerde de görünür.</div></form>`);
+  const a=p.f.querySelector("textarea"); setTimeout(()=>{a.focus();a.setSelectionRange(a.value.length,a.value.length);},30);
+  p.f.addEventListener("submit",e=>{e.preventDefault(); const v=a.value.replace(/\s+/g," ").trim(); p.kapat(); kaydet(v);}); }
+function duzenle(k,id){ const m=malz(k).find(x=>x.id===id); if(!m) return; const el=!m.r;
+  const p=pencere(`<form><h4>${esc(m.ad)}</h4>${el?`<label>Ad<input name="a" maxlength="80" value="${esc(m.x.a||"")}"></label><label>Raf yeri<input name="y" maxlength="30" value="${esc(m.x.y||"")}" placeholder="örn. 5 G1"></label>`:""}<label>1 tanzimdeki adet<input name="q" type="number" min="1" max="999" inputmode="numeric" value="${m.x.q||1}"></label><label>Not<input name="n" maxlength="200" value="${esc(m.x.n||"")}" placeholder="örn. 3'te 1'i kullanılacak"></label><div class="yb"><button type="submit">Kaydet</button><button type="button" class="g" data-x>Vazgeç</button><button type="button" class="g sil" data-sil>Malzemeyi çıkar</button></div></form>`);
+  p.f.addEventListener("submit",e=>{e.preventDefault(); const g=x=>p.f.elements[x]; const y=Object.assign({},m.x,{q:adetOku(g("q").value),n:g("n").value.trim(),t:Date.now()}); if(el){ y.a=g("a").value.trim()||m.x.a; y.y=tr(g("y").value.trim()); } p.kapat(); degis(k,o=>{o.m[id]=y;});});
+  p.f.querySelector("[data-sil]").onclick=()=>{ p.kapat(); degis(k,o=>{o.m[id]={x:1,t:Date.now()};}); ytoast("Malzeme çıkarıldı"); }; }
+function ara(v,n){ const raw=v.trim(); if(raw.length<2) return []; const k=norm(raw), w=fold(raw).split(/\s+/).filter(Boolean);
+  const a=rows.filter(r=>r.k===k||r.bc===raw), b=rows.filter(r=>!a.includes(r)&&(r.k.startsWith(k)||(w.length&&w.every(x=>r.kf.includes(x))))); return a.concat(b).slice(0,n); }
+const sonucHtml=r=>`<button type="button" class="tz-s" data-c="${esc(r.code)}">${foto(r.img)}<span><b>${esc(r.name)}</b><small>${esc(r.code)}${r.loc?" · "+esc(r.loc):""}</small></span></button>`;
+function ekle(k){ const ana=find(k); let sec=null;
+  const p=pencere(`<form><h4>Malzeme ekle</h4><div class="yn">${esc(ana?ana.name:k)}</div><input name="s" placeholder="Ad ya da kod: kokina kırmızı" autocomplete="off" aria-label="Malzeme ara"><div class="tz-son"></div><div class="tz-sec" hidden><div class="tz-secili"></div><label data-elle hidden>Raf yeri<input name="y" maxlength="30" placeholder="örn. 5 G1"></label><label>1 tanzimdeki adet<input name="q" type="number" min="1" max="999" inputmode="numeric" value="1"></label><label>Not<input name="n" maxlength="200" placeholder="örn. 3'te 1'i kullanılacak"></label></div><div class="yb"><button type="submit" disabled>Ekle</button><button type="button" class="g" data-x>Kapat</button></div></form>`);
+  const f=p.f, g=x=>f.elements[x], son=f.querySelector(".tz-son"), kutu=f.querySelector(".tz-sec"), btn=f.querySelector("[type=submit]"); setTimeout(()=>g("s").focus(),30);
+  const sifir=()=>{ sec=null; kutu.hidden=true; btn.disabled=true; };
+  g("s").addEventListener("input",()=>{ sifir(); const v=g("s").value.trim(), l=ara(v,25).filter(r=>r.k!==k); son.innerHTML=l.map(sonucHtml).join("")+(v.length>1?`<button type="button" class="tz-s elle" data-elle="1"><span class="ni">✏️</span><span><b>“${esc(v)}” olarak elle ekle</b><small>ürün listesinde yoksa (sünger, kurdele gibi)</small></span></button>`:""); });
+  son.addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; const r=b.dataset.c?find(b.dataset.c):null; sec=r?{c:r.code,a:r.name}:{c:"",a:g("s").value.trim().slice(0,80)};
+    f.querySelector(".tz-secili").innerHTML=`${foto(r?r.img:"")}<b>${esc(sec.a)}</b>`; f.querySelector("[data-elle]:not(.tz-s)").hidden=!!r; son.innerHTML=""; kutu.hidden=false; btn.disabled=false; g("q").focus(); g("q").select(); });
+  f.addEventListener("submit",e=>{ e.preventDefault(); if(!sec) return; const s=sec, ayni=s.c&&malz(k).find(m=>norm(m.x.c)===norm(s.c)); const q=adetOku(g("q").value), n=g("n").value.trim(), y=tr(g("y").value.trim());
+    if(ayni){ ytoast("Bu malzeme zaten var, Düzenle'den adedini değiştir"); return; }
+    degis(k,o=>{ o.m[yeniId()]=Object.assign({c:s.c,a:s.a,q,n,t:Date.now()},s.c?{}:{y}); }); ytoast("✓ Eklendi: "+s.a); g("s").value=""; g("q").value="1"; g("n").value=""; g("y").value=""; sifir(); g("s").focus(); });
+}
+function kopyala(k){ const kay=Object.keys(T).filter(x=>x!==k&&malz(x).length).map(x=>({x,r:find(x),n:malz(x).length})).filter(o=>o.r);
+  const p=pencere(`<form><h4>Benzerinden kopyala</h4><div class="yn">Malzemeler kopyalanır, sonra farklı olanı değiştirirsin.</div><input name="s" placeholder="Tanzim ara" autocomplete="off" aria-label="Tanzim ara"><div class="tz-son"></div><div class="yb"><button type="button" class="g" data-x>Kapat</button></div></form>`), son=p.f.querySelector(".tz-son");
+  const ciz=()=>{ const w=fold(p.f.elements.s.value).split(/\s+/).filter(Boolean), l=kay.filter(o=>w.every(x=>o.r.kf.includes(x)||tr(o.r.code).includes(x))).slice(0,30); son.innerHTML=l.length?l.map(o=>sonucHtml(o.r).replace("</small>",` · ${o.n} malzeme</small>`)).join(""):`<p class="yn">${kay.length?"Bulunamadı.":"Henüz içeriği girilmiş başka tanzim yok."}</p>`; };
+  ciz(); p.f.elements.s.addEventListener("input",ciz); p.f.addEventListener("submit",e=>e.preventDefault());
+  son.addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; const src=malz(norm(b.dataset.c)); p.kapat(); degis(k,o=>{ src.forEach(m=>{ o.m[yeniId()]=Object.assign({},m.x,{t:Date.now()}); }); }); ytoast(`✓ ${src.length} malzeme kopyalandı`); }); }
+$("tzo").addEventListener("change",e=>{ if(e.target.matches("[data-hepsi]")){ const v=e.target.checked; degis(e.target.closest(".tz-k").dataset.k,o=>{o.h=v;o.ht=Date.now();}); return; } const c=e.target.closest("[data-sec]"); if(!c) return; const kart=c.closest(".tz-k").dataset.kart, it=tzItems.find(x=>x.k===kart); if(!it) return;
+  it.lines.forEach(l=>c.checked?tzPick.add(l+"|"+c.dataset.sec):tzPick.delete(l+"|"+c.dataset.sec)); savePick(); tzRender(); });
+$("tzo").addEventListener("click",e=>{ const kart=e.target.closest(".tz-k"); if(!kart) return; const k=kart.dataset.k, mid=e.target.closest(".tz-m")?.dataset.id, y=e.target.closest(".tp-yer");
+  if(y) return yerDlg(y.dataset.code); if(e.target.closest("[data-ekle]")) return ekle(k); if(e.target.closest("[data-kop]")) return kopyala(k); if(e.target.closest("[data-duz]")) return duzenle(k,mid);
+  const nb=e.target.closest("[data-not]"); if(nb){ if(nb.dataset.not==="ana"){ const r=find(k); notPenceresi(r?r.name:k,T[k]&&T[k].n,v=>degis(k,o=>{o.n=v;o.nt=Date.now();})); } else { const m=malz(k).find(x=>x.id===mid); if(m) notPenceresi(m.ad,m.x.n,v=>degis(k,o=>{o.m[mid]=Object.assign({},m.x,{n:v,t:Date.now()});})); } } });
+$("tzq").addEventListener("input",()=>{ const l=ara($("tzq").value,40); l.sort((a,b)=>tanzimMi(b.code)-tanzimMi(a.code)); $("tzs").innerHTML=l.slice(0,10).map(sonucHtml).join(""); if(!$("tzq").value.trim()&&tzAcik){ tzAcik=""; tzRender(); } });
+$("tzs").addEventListener("click",e=>{ const b=e.target.closest(".tz-s"); if(!b) return; tzAcik=b.dataset.c; $("tzs").innerHTML=""; tzRender(); const c=[...document.querySelectorAll(".tz-k")].find(x=>x.dataset.k===norm(tzAcik)); if(c) c.scrollIntoView({block:"center"}); });
 $("src").addEventListener("input",save);
-build();
+build(); TzSync.start();
 const YOL="data/siparisler.json", ESKI_DK=60; let autoBusy=false, lastUpdated="";
 function sure(dk){ return dk<60?dk+" dakika":dk<1440?Math.floor(dk/60)+" saat":Math.floor(dk/1440)+" gün"; }
 function showUpdated(){
@@ -492,11 +604,13 @@ function showUpdated(){
  $("autoUpdated").textContent=ok?"Son güncelleme: "+new Date(t).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" ("+sure(dk)+" önce)":"Son güncelleme: bilinmiyor";
  e.hidden=ok&&dk<ESKI_DK;
  e.textContent=ok?"⚠ LİSTE ESKİ: "+sure(dk)+" önce güncellendi. Yeni siparişler eksik olabilir, bu listeyle toplama.":"⚠ LİSTE ALINAMADI: bu listeyle toplama.";
+ $("tzEski").hidden=e.hidden; $("tzEski").textContent=e.textContent;
 }
 function gecerli(d){ return !!d&&Number.isFinite(Date.parse(d.t))&&Array.isArray(d.o)&&d.o.length<=2000&&d.o.every(o=>o&&typeof o.i==="string"&&/^[0-9a-f]{16}$/.test(o.i)&&typeof o.p==="string"&&o.p.length<=30&&Array.isArray(o.l)&&o.l.length>0&&o.l.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0]&&x[0].length<=60&&Number.isSafeInteger(x[1])&&x[1]>0)); }
 function uygula(d){
  const now=new Set(); d.o.forEach(o=>o.l.forEach(x=>now.add(o.i+"|"+norm(x[0]))));
  importedPicked=new Set([...importedPicked].filter(k=>now.has(k)));
+ tzPick=new Set([...tzPick].filter(k=>k.startsWith("elle|")||now.has(k.split("|").slice(0,2).join("|")))); savePick();
  autoOrders=d.o; lastUpdated=d.t; saveImported(); build(); showUpdated();
  $("autoStatus").textContent=d.o.length+" sipariş · "+autoItems().length+" çeşit ürün";
 }
@@ -532,7 +646,7 @@ window.addEventListener("message",async e=>{
 
 /* sekmeler */
 const tabs=document.querySelectorAll(".tabs button");
-function show(t){ tabs.forEach(b=>b.classList.toggle("on",b.dataset.t===t)); $("out").hidden=t!=="bul"; $("tp").hidden=t!=="tp";
+function show(t){ tabs.forEach(b=>b.classList.toggle("on",b.dataset.t===t)); $("out").hidden=t!=="bul"; $("tp").hidden=t!=="tp"; $("tz").hidden=t!=="tz";
   document.querySelector("header .field").hidden=t!=="bul"; document.querySelector("header .hint").hidden=t!=="bul";
   try{localStorage.setItem("paketci-otomatik-sekme",t)}catch(e){} if(t==="bul") q.focus(); }
 tabs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.t)));
