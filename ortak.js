@@ -53,6 +53,11 @@ window.Oturum={
   /* Girişi yapan kişi. Ad, şifreli kişi listesinden gelir. */
   kim(){ const k=jl(KK)||{id:ls.get(AK)?"admin":"ortak"}, a=jl(AD)||{}; return {id:k.id,ad:k.id==="admin"?"Admin":k.id==="ortak"?"Ortak personel":(a[k.id]||k.u||"Personel")}; },
   kisiler(o){ if(o) ls.set(AD,JSON.stringify(o)); return jl(AD)||{}; },
+  /* Yetkiler: data/kullanicilar.json içindeki yk alanı. Ayarlanmamış kişi bugüne kadarki gibi her şeyi yapabilir. */
+  kisiAl(b){ const o={}, y={}; for(const id in (b||{})){ o[id]=b[id].ad; y[id]=Object.assign({},b[id].yk,{ad:b[id].ad},b[id].kapali?{kapali:1}:{}); } this.kisiler(o); const e=ls.get("ycs-yetki"), n=JSON.stringify(y); if(e!==n){ ls.set("ycs-yetki",n); window.dispatchEvent(new Event("ycs-yetki")); } },
+  yetkiler(){ return jl("ycs-yetki")||{}; },
+  yonetici(){ return this.isAdmin()||(this.yetkiler()[this.kim().id]||{}).rol==="mudur"; },
+  yetki(ne){ if(this.yonetici()) return true; const y=this.yetkiler()[this.kim().id]; return !y||y[ne]!==0; },
   /* Kapatılan kullanıcı ya da şifresi değişen kişi bu cihazda da çıkış yapar. Bağlantı yoksa karışmaz. */
   async denetle(){ if(!ls.get(DK)) return false; const k=jl(KK)||{id:ls.get(AK)?"admin":"ortak"}; let m; try{ m=await meta(); }catch(e){ return true; }
     const e=k.id==="admin"?1:k.id==="ortak"?m.users.find(x=>!x.id&&!x.ak):m.users.find(x=>x.id===k.id);
@@ -212,9 +217,10 @@ window.Senkron={
 const BK="ycs-kayit-bekleyen"; const oku=()=>{try{return JSON.parse(localStorage.getItem(BK)||"[]")||[]}catch(e){return []}}, koy=l=>{try{localStorage.setItem(BK,JSON.stringify(l.slice(-500)))}catch(e){}};
 const ay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).slice(0,7), yol=a=>"data/kayit-"+a+".json"; let tm=null,busy=false;
 window.Kayit={ yol, ay,
-  ekle(app,kod,is){ try{ if(!Oturum.loggedIn()) return; const k=Oturum.kim(), l=oku(); l.push({i:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),k:k.id,a:k.ad,p:app,c:String(kod||""),s:String(is||"").slice(0,160)}); koy(l); clearTimeout(tm); tm=setTimeout(()=>this.gonder(),2500); }catch(e){} },
-  async gonder(){ if(busy||!oku().length) return; busy=true; try{ if(!await SenkronDK.hazirMi()) return; const gr={}; oku().forEach(x=>{(gr[ay(x.t)]=gr[ay(x.t)]||[]).push(x)});
-      for(const a in gr){ let ok=false; for(let i=0;i<5&&!ok;i++){ const r=await SenkronDK.oku(yol(a)), b=(r.data&&r.data.l)||[], v=new Set(b.map(x=>x.i)), y=b.concat(gr[a].filter(x=>!v.has(x.i))).sort((x,z)=>x.t-z.t).slice(-3000); const w=await SenkronDK.yaz(yol(a),{l:y},r.sha,"kayit"); ok=!w.conflict; }
+  ekle(app,kod,is,ek){ try{ if(!Oturum.loggedIn()) return; const k=Oturum.kim(), l=oku(); if(ek&&ek.i&&l.some(x=>x.i===ek.i)) return; l.push(Object.assign({i:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),k:k.id,a:k.ad,p:app,c:String(kod||""),s:String(is||"").slice(0,160)},ek)); koy(l); clearTimeout(tm); tm=setTimeout(()=>this.gonder(),2500); }catch(e){} },
+  gonder(){ return this.p=(this.p||Promise.resolve()).then(()=>this.gonder1()); },
+  async gonder1(){ if(busy||!oku().length) return; busy=true; try{ if(!await SenkronDK.hazirMi()) return; const gr={}; oku().forEach(x=>{(gr[ay(x.t)]=gr[ay(x.t)]||[]).push(x)});
+      for(const a in gr){ let ok=false; for(let i=0;i<5&&!ok;i++){ const r=await SenkronDK.oku(yol(a)), b=(r.data&&r.data.l)||[], v=new Set(b.map(x=>x.i)); if(gr[a].every(x=>v.has(x.i))){ ok=true; break; } const y=b.concat(gr[a].filter(x=>!v.has(x.i))).sort((x,z)=>x.t-z.t).slice(-3000); const w=await SenkronDK.yaz(yol(a),{l:y},r.sha,"kayit"); ok=!w.conflict; }
         if(ok){ const g=new Set(gr[a].map(x=>x.i)); koy(oku().filter(x=>!g.has(x.i))); } } }catch(e){} finally{ busy=false; } },
   async liste(a){ const r=await SenkronDK.oku(yol(a)); return ((r.data&&r.data.l)||[]).slice().reverse(); } };
 /* Ayarlar: admin belirler, bütün cihazlara gider. data/ayarlar.json personel uygulamaları, data/ayarlar-admin.json admin uygulamaları içindir. */
@@ -238,6 +244,7 @@ window.Ayar={ KANAL,
   async kaydet(tur,app,v){ const S=tur==="a"?Senkron:SenkronDK; for(let i=0;i<5;i++){ const r=await S.oku(F[tur]), b=r.data||{}; b[app]={v,t:Date.now(),k:Oturum.kim().ad}; const w=await S.yaz(F[tur],b,r.sha,"ayarlar"); if(w.conflict) continue; if(tur==="d"){ L.set(CK,b); uygula(b,["whatsapp"]); } else uygula(b,[app]); return; } throw new Error("Kaydedilemedi, tekrar dene"); },
   /* admin uygulaması açılmadan önce; internet yavaşsa 3 saniyeden fazla bekletmez */
   async adminUygula(name){ const g=GEREK[name]; if(!g) return; let gec=false; const is=(async()=>{ if(!await Senkron.hazirMi()) return; const r=await Senkron.oku(F.a); if(!gec) uygula(r.data||{},g); })().catch(()=>{}); await Promise.race([is,new Promise(r=>setTimeout(r,3000))]); gec=true; } };
-async function kisiCek(){ if(!await SenkronDK.hazirMi()) return; const r=await SenkronDK.oku("data/kullanicilar.json"); const o={}; for(const id in (r.data||{})) o[id]=r.data[id].ad; Oturum.kisiler(o); }
-if(Oturum.loggedIn()) setTimeout(()=>{ kisiCek().catch(()=>{}); Kayit.gonder(); },1200);
+async function kisiCek(){ if(!await SenkronDK.hazirMi()) return; const r=await SenkronDK.oku("data/kullanicilar.json"); Oturum.kisiAl(r.data); }
+let kt=Date.now(); Oturum.kisiCek=()=>{ kt=Date.now(); return kisiCek().catch(()=>{}); };
+if(Oturum.loggedIn()){ setTimeout(()=>Oturum.kisiCek(),0); setTimeout(()=>Kayit.gonder(),1200); const y=()=>{ if(!document.hidden&&Date.now()-kt>24e4) Oturum.kisiCek(); }; setInterval(y,3e5); document.addEventListener("visibilitychange",y); }
 })();

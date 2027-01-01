@@ -283,7 +283,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </form>
 </dialog>
 
-<script src="ortak.js?v=20270102"></script>
+<script src="ortak.js?v=20270103"></script>
+<script src="bildirim.js?v=20270103"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -292,7 +293,7 @@ let pending=null, timer=null;
 function showMenu(){
   $("loginBox").hidden=true; $("menu").hidden=false;
   const a=Oturum.isAdmin();
-  $("who").textContent=Oturum.kim().ad;
+  $("who").textContent=Oturum.kim().ad; Oturum.kisiCek(); Bildirim.kur($("out").parentElement,$("out"));
   const ay=$("ayarKart"); if(ay){ if(a) ay.hidden=false; else ay.remove(); }
   Oturum.denetle().then(ok=>{ if(!ok) location.reload(); });
   document.querySelectorAll(".tag").forEach(t=>t.hidden=a);
