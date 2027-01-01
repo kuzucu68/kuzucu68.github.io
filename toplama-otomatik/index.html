@@ -426,7 +426,7 @@ function render(items,unknown){
   let h=`<div class="tp-panel"><div class="tp-sum"><span><b>${items.length}</b> çeşit</span><span><b>${tot}</b> adet</span><span id="tpd"></span></div><div class="tp-prog"><div id="tpg"></div></div></div>`;
   let cur=null;
   items.forEach(it=>{
-    const raf=it.loc?"Raf "+lk(it.loc)[0]:"Yeri bilinmeyenler";
+    const raf=it.loc?(lk(it.loc)[0]===9999?it.loc:"Raf "+lk(it.loc)[0]):"Yeri bilinmeyenler";
     if(raf!==cur){ if(cur!==null) h+=`</div>`; h+=`<div class="tp-raf"><h3>${esc(raf)}</h3>`; cur=raf; }
     const id=it.k, done=it.auto?it.left===0:picked.has(id);
     h+=`<label class="tp-it${done?" done":""}" data-id="${esc(id)}" data-code="${esc(it.code)}"><input type="checkbox" ${done?"checked":""} aria-label="Toplandı">
@@ -767,6 +767,7 @@ $("u-go").addEventListener("click",async()=>{
     // bu oturumda hemen kullan
     DATA.length=0; next.forEach(r=>DATA.push(r));
     rows.length=0; DATA.forEach(r=>rows.push({code:r[0],name:r[1],bc:r[2],slug:r[3],loc:r[4]||"",img:r[5]||"",k:norm(r[0]),kn:tr(r[1]),kf:fold(r[1])}));
+    rows.forEach(r=>{r.loc0=r.loc;}); byCode.clear(); rows.forEach(r=>byCode.set(r.code,r)); applyYer(); // elle girilen raf yerleri yeni listede de hemen görünsün
     document.getElementById("count").textContent=rows.length.toLocaleString("tr-TR")+" ürün"; if(window.__tpIndex) window.__tpIndex();
     const sayim=`<ul><li>Toplam ürün: <b>${next.length}</b></li><li>Yeni eklenen: <b>${added}</b></li><li>Fotoğraf linki yenilenen: <b>${foto}</b></li><li>Fotoğrafı olmayan: <b>${next.filter(r=>!r[5]).length}</b></li><li>Listeden çıkan: <b>${removed}</b></li>${locInfo}</ul>`;
     const elle=`<ol><li><a class="dl" href="${url}" download="veri.json">veri.json'u indir</a></li>
