@@ -127,14 +127,14 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="../ortak.js?v=20270103"></script>
+<script src="../ortak.js?v=20270104"></script>
 <script>
 (function(){
 "use strict";
 /* Pazaryerinden gelen yorum paketi (giriş sayfasına yönlense bile kaybolmasın) */
 if(location.hash.indexOf("#aktar=")===0){ try{ sessionStorage.setItem("ycs-gelen",decodeURIComponent(location.hash.slice(7))); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* ---- Yetki: YCS Panel admin girişi ---- */
-if(!window.Oturum||!Oturum.loggedIn()||!Oturum.isAdmin()){ location.replace((window.Oturum?Oturum.ROOT:"../")+"?admin=whatsapp"); return; }
+if(!window.Oturum||!Oturum.loggedIn()||!Oturum.uygYetki("whatsapp")){ location.replace((window.Oturum?Oturum.ROOT:"../")+"?admin=whatsapp"); return; }
 
 const VARSAYILAN_SUNUCU="https://ycs-whatsapp.kzcu68.workers.dev";
 const $=id=>document.getElementById(id);

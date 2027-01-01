@@ -54,7 +54,7 @@ window.Oturum={
   kim(){ const k=jl(KK)||{id:ls.get(AK)?"admin":"ortak"}, a=jl(AD)||{}; return {id:k.id,ad:k.id==="admin"?"Admin":k.id==="ortak"?"Ortak personel":(a[k.id]||k.u||"Personel")}; },
   kisiler(o){ if(o) ls.set(AD,JSON.stringify(o)); return jl(AD)||{}; },
   /* Yetkiler: data/kullanicilar.json içindeki yk alanı. Ayarlanmamış kişi bugüne kadarki gibi her şeyi yapabilir. */
-  kisiAl(b){ const o={}, y={}; for(const id in (b||{})){ o[id]=b[id].ad; y[id]=Object.assign({},b[id].yk,{ad:b[id].ad},b[id].kapali?{kapali:1}:{}); } this.kisiler(o); const e=ls.get("ycs-yetki"), n=JSON.stringify(y); if(e!==n){ ls.set("ycs-yetki",n); window.dispatchEvent(new Event("ycs-yetki")); } },
+  kisiAl(b){ const o={}, y={}; for(const id in (b||{})){ o[id]=b[id].ad; y[id]=Object.assign({},b[id].yk,{ad:b[id].ad,kadi:b[id].kadi},b[id].kapali?{kapali:1}:{},b[id].gecici?{gecici:1}:{}); } this.kisiler(o); const e=ls.get("ycs-yetki"), n=JSON.stringify(y); if(e!==n){ ls.set("ycs-yetki",n); window.dispatchEvent(new Event("ycs-yetki")); } },
   yetkiler(){ return jl("ycs-yetki")||{}; },
   yonetici(){ return this.isAdmin()||(this.yetkiler()[this.kim().id]||{}).rol==="mudur"; },
   yetki(ne){ if(this.yonetici()) return true; const y=this.yetkiler()[this.kim().id]; return !y||y[ne]!==0; },
@@ -65,6 +65,7 @@ window.Oturum={
   /* Kişiye özel giriş kaydı üretir; şifre hiçbir yere yazılmaz, sadece veri anahtarını açan kilit saklanır. */
   async girisKaydi(id,u,p){ const raw=ls.get(DK); if(!raw) throw new Error("giris"); const m=await meta(), salt=b64e(crypto.getRandomValues(new Uint8Array(16))), iv=crypto.getRandomValues(new Uint8Array(12));
     const w=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await kek(u,p,salt,m.n),b64d(raw))); return {s:salt,dk:{i:b64e(iv),w:b64e(w)},id,v:Date.now()}; },
+  async sifreDogru(p){ const k=jl(KK); const m=await fetch(ROOT+"veri.json",{cache:"no-store"}).then(r=>r.json()), e=m.users.find(x=>x.id===k.id); if(!e) return false; try{ await unwrap(await kek((this.yetkiler()[k.id]||{}).kadi||k.u,p,e.s,m.n),e.dk); return true; }catch(x){ return false; } },
   async data(){
     if(!await this.denetle()) return null;
     const raw=ls.get(DK); if(!raw) return null;
@@ -215,11 +216,11 @@ window.Senkron={
 /* Kim ne girdi: şifreli, aylık kayıt. Önce cihazda bekler, sonra ortak kayda eklenir. */
 (function(){
 const BK="ycs-kayit-bekleyen"; const oku=()=>{try{return JSON.parse(localStorage.getItem(BK)||"[]")||[]}catch(e){return []}}, koy=l=>{try{localStorage.setItem(BK,JSON.stringify(l.slice(-500)))}catch(e){}};
-const ay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).slice(0,7), yol=a=>"data/kayit-"+a+".json"; let tm=null,busy=false;
-window.Kayit={ yol, ay,
+const gunu=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}), ay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).slice(0,7), yol=a=>"data/kayit-"+a+".json"; let tm=null,busy=false;
+window.Kayit={ yol, ay, gunu,
   ekle(app,kod,is,ek){ try{ if(!Oturum.loggedIn()) return; const k=Oturum.kim(), l=oku(); if(ek&&ek.i&&l.some(x=>x.i===ek.i)) return; l.push(Object.assign({i:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),k:k.id,a:k.ad,p:app,c:String(kod||""),s:String(is||"").slice(0,160)},ek)); koy(l); clearTimeout(tm); tm=setTimeout(()=>this.gonder(),2500); }catch(e){} },
   gonder(){ return this.p=(this.p||Promise.resolve()).then(()=>this.gonder1()); },
-  async gonder1(){ if(busy||!oku().length) return; busy=true; try{ if(!await SenkronDK.hazirMi()) return; const gr={}; oku().forEach(x=>{(gr[ay(x.t)]=gr[ay(x.t)]||[]).push(x)});
+  async gonder1(){ if(busy||!oku().length) return; busy=true; try{ if(!await SenkronDK.hazirMi()) return; const gr={}; oku().forEach(x=>{const y=x.p==="sec"?"sec-"+gunu(x.t):ay(x.t); (gr[y]=gr[y]||[]).push(x)}); // ürün ürün toplama kayıtları günlük ayrı dosyada
       for(const a in gr){ let ok=false; for(let i=0;i<5&&!ok;i++){ const r=await SenkronDK.oku(yol(a)), b=(r.data&&r.data.l)||[], v=new Set(b.map(x=>x.i)); if(gr[a].every(x=>v.has(x.i))){ ok=true; break; } const y=b.concat(gr[a].filter(x=>!v.has(x.i))).sort((x,z)=>x.t-z.t).slice(-3000); const w=await SenkronDK.yaz(yol(a),{l:y},r.sha,"kayit"); ok=!w.conflict; }
         if(ok){ const g=new Set(gr[a].map(x=>x.i)); koy(oku().filter(x=>!g.has(x.i))); } } }catch(e){} finally{ busy=false; } },
   async liste(a){ const r=await SenkronDK.oku(yol(a)); return ((r.data&&r.data.l)||[]).slice().reverse(); } };
@@ -247,4 +248,46 @@ window.Ayar={ KANAL,
 async function kisiCek(){ if(!await SenkronDK.hazirMi()) return; const r=await SenkronDK.oku("data/kullanicilar.json"); Oturum.kisiAl(r.data); }
 let kt=Date.now(); Oturum.kisiCek=()=>{ kt=Date.now(); return kisiCek().catch(()=>{}); };
 if(Oturum.loggedIn()){ setTimeout(()=>Oturum.kisiCek(),0); setTimeout(()=>Kayit.gonder(),1200); const y=()=>{ if(!document.hidden&&Date.now()-kt>24e4) Oturum.kisiCek(); }; setInterval(y,3e5); document.addEventListener("visibilitychange",y); }
+})();
+
+/* Kişinin kendi şifresi, uygulama izinleri ve kullanım süresi */
+(function(){
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}}, jl=k=>{try{return JSON.parse(ls.get(k)||"null")}catch(e){return null}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), RSA={name:"RSA-OAEP",hash:"SHA-256"}, KF="data/kullanicilar.json";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Şifreler yalnızca admin anahtarıyla açılan bir kilitle saklanır: personelin cihazı kilitler, sadece admin açar. */
+window.Sifre={
+  async kilitle(p){ try{ const r=await SenkronDK.oku("data/anahtar.json"); if(!r.data) return ""; const k=await crypto.subtle.importKey("jwk",r.data,RSA,false,["encrypt"]); return b64(await crypto.subtle.encrypt(RSA,k,new TextEncoder().encode(p))); }catch(e){ return ""; } },
+  async ozel(){ let r=await Senkron.oku("data/anahtar-admin.json"); if(!r.data){ const c=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]), j=await crypto.subtle.exportKey("jwk",c.privateKey); const w=await Senkron.yaz("data/anahtar-admin.json",j,null,"anahtar"); r=w.conflict?await Senkron.oku("data/anahtar-admin.json"):{data:j}; }
+    const j=r.data, pub={kty:j.kty,n:j.n,e:j.e,alg:j.alg,ext:true}, g=await SenkronDK.oku("data/anahtar.json"); if(!g.data||g.data.n!==j.n) await SenkronDK.yaz("data/anahtar.json",pub,g.sha,"anahtar"); return crypto.subtle.importKey("jwk",Object.assign({},j,{key_ops:["decrypt"]}),RSA,false,["decrypt"]); },
+  async ac(s){ return new TextDecoder().decode(await crypto.subtle.decrypt(RSA,await this.ozel(),ub(s))); },
+  KURAL:[["En az 8 karakter",p=>p.length>=8],["En az bir harf",p=>/\p{L}/u.test(p)],["En az bir rakam",p=>/\d/.test(p)],["En az bir özel karakter (! ? . * # gibi)",p=>/[^\p{L}\d\s]/u.test(p)]],
+  async degis(yeni){ const k=jl("oturum-kim"), y=Oturum.yetkiler()[k.id]||{}, kadi=y.kadi||String(k.u||"").trim().toLocaleLowerCase("tr-TR"), sf=await this.kilitle(yeni), g=await Oturum.girisKaydi(k.id,kadi,yeni);
+    await SenkronDK.veriDegis(m=>{ if(!m.users.some(x=>x.id===k.id)) throw Error("Kullanıcın kapatılmış. Yöneticine sor."); m.users=m.users.filter(x=>x.id!==k.id).concat(g); return m; },"Kullanıcı güncellendi"); ls.set("oturum-kim",JSON.stringify(Object.assign({},k,{v:g.v,u:kadi})));
+    for(let i=0;i<6;i++){ const r=await SenkronDK.oku(KF), b=r.data||{}; if(!b[k.id]) break; Object.assign(b[k.id],{gecici:0,sf,st:Date.now()}); if(!(await SenkronDK.yaz(KF,b,r.sha,"kullanici")).conflict){ Oturum.kisiAl(b); break; } if(i===5) throw Error("Kaydedilemedi, tekrar dene"); }
+    Kayit.ekle("ayarlar",Oturum.kim().ad,"kendi şifresini belirledi"); },
+  /* zorunlu: ilk girişte kapatılamaz. Değilse önce eski şifre sorulur. */
+  pencere(zorunlu){ if(document.querySelector(".sf-p")) return; const d=document.createElement("div"); d.className="sf-p";
+    d.innerHTML=`<style>.sf-p{position:fixed;inset:0;z-index:200;background:rgba(20,10,16,.72);display:grid;place-items:center;padding:16px;overflow:auto}.sf-p form{all:initial;box-sizing:border-box;font:400 16px/1.45 system-ui,sans-serif;background:#fff;color:#231c26;border-radius:18px;padding:20px;width:min(380px,100%);display:grid;gap:12px}.sf-p h3{margin:0;font-size:1.25rem}.sf-p p{margin:0;font-size:.9rem;color:#6f6573}.sf-p label{display:grid;gap:5px;font-weight:600;font-size:.92rem}.sf-p input{font:500 1.05rem system-ui;padding:12px;border:1.5px solid #cfc6d2;border-radius:11px;width:100%;box-sizing:border-box;background:#fff;color:#231c26}.sf-p ul{list-style:none;margin:0;padding:0;font-size:.9rem;color:#6f6573}.sf-p li.ok{color:#1f7a4d;font-weight:600}.sf-p button{border:0;border-radius:12px;padding:13px;font:700 1rem system-ui;background:#99224c;color:#fff;cursor:pointer}.sf-p button:disabled{opacity:.45}.sf-p button.g{background:#f6e6ee;color:#99224c}.sf-p .h{color:#c0271b;font-weight:600}.sf-p .g1{display:flex;gap:8px;align-items:center;font-weight:500}.sf-p .g1 input{width:20px;height:20px}</style>
+    <form autocomplete="off"><h3>${zorunlu?"Kendi şifreni belirle":"Şifremi değiştir"}</h3><p>${zorunlu?`Merhaba ${esc(Oturum.kim().ad)}. Sana verilen şifre geçici, devam etmek için kendi şifreni yaz.`:"Yeni şifren kaydedilince 1-2 dakika içinde geçerli olur."}</p>${zorunlu?"":`<label>Şu anki şifren<input name="e" type="password" autocomplete="current-password" required></label>`}<label>Yeni şifre<input name="a" type="password" autocomplete="new-password" maxlength="60" required></label><ul>${this.KURAL.map(k=>`<li>○ ${k[0]}</li>`).join("")}</ul><label>Yeni şifre tekrar<input name="b" type="password" autocomplete="new-password" maxlength="60" required></label><label class="g1"><input type="checkbox" name="g"> Şifreyi göster</label><p><b>Bu şifreyi yönetici görebilir.</b> Instagram, banka gibi başka yerde kullandığın şifreyi yazma.</p><p class="h" role="alert"></p><button type="submit" disabled>Kaydet</button>${zorunlu?`<button type="button" class="g" data-cik>Çıkış yap</button>`:`<button type="button" class="g" data-kapat>Vazgeç</button>`}</form>`;
+    document.body.appendChild(d); const f=d.querySelector("form"), E=f.elements, h=f.querySelector(".h"), bt=f.querySelector("[type=submit]"), li=[...f.querySelectorAll("li")];
+    f.addEventListener("input",()=>{ const p=E.a.value; let ok=true; this.KURAL.forEach((k,i)=>{ const o=k[1](p); ok=ok&&o; li[i].className=o?"ok":""; li[i].textContent=(o?"✓ ":"○ ")+k[0]; }); bt.disabled=!ok||p!==E.b.value; h.textContent=E.b.value&&p!==E.b.value?"İki şifre aynı değil.":""; ["a","b","e"].forEach(n=>{ if(E[n]) E[n].type=E.g.checked?"text":"password"; }); });
+    f.addEventListener("click",e=>{ if(e.target.closest("[data-cik]")){ Oturum.logout(); location.href=Oturum.ROOT; } if(e.target.closest("[data-kapat]")) d.remove(); });
+    f.addEventListener("submit",async e=>{ e.preventDefault(); const p=E.a.value; if(p!==p.trim()){ h.textContent="Şifrenin başında ya da sonunda boşluk olmasın."; return; } bt.disabled=true; h.textContent=""; bt.textContent="Kaydediliyor…";
+      try{ if(E.e&&!await Oturum.sifreDogru(E.e.value)) throw Error("Şu anki şifren yanlış."); await this.degis(p); f.innerHTML=`<h3>✓ Şifren kaydedildi</h3><p>Bundan sonra kullanıcı adın ve bu şifreyle girersin. Başka cihazda 1-2 dakika sonra geçerli olur.</p><button type="button" data-kapat>Tamam</button>`; }
+      catch(x){ h.textContent=x.message||String(x); bt.disabled=false; bt.textContent="Kaydet"; } }); } };
+/* Uygulama izinleri */
+const VARS=["toplama","toplama-otomatik","video-ekleme"], HEP=VARS.concat("whatsapp"), YOL=new URL(Oturum.ROOT).pathname, uyg=()=>location.pathname.slice(YOL.length).split("/")[0];
+Oturum.uygYetki=a=>{ if(Oturum.isAdmin()||!HEP.includes(a)) return true; const y=Oturum.yetkiler()[Oturum.kim().id]; return ((y&&y.app)||VARS).includes(a); };
+function kapi(){ if(!Oturum.loggedIn()) return; if(!Oturum.uygYetki(uyg())){ location.replace(Oturum.ROOT); return; } const k=Oturum.kim(), y=Oturum.yetkiler()[k.id]; if(y&&y.gecici&&!Oturum.isAdmin()&&document.body) Sifre.pencere(true); }
+window.addEventListener("ycs-yetki",kapi); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",kapi); else kapi(); if(!Oturum.uygYetki(uyg())&&Oturum.loggedIn()) kapi();
+/* Kullanım süresi: sayfa ekranda ve son 5 dakikada dokunulmuşsa sayılır. Her kişinin dosyası ayrıdır, 3 dakikada bir gönderilir. */
+const gunu=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}); let dok=Date.now(), tik=Date.now(), gon=0, yeni=false, sha=null, shaY="", mes=false;
+let cih=ls.get("ycs-cihaz"); if(!cih){ cih=Math.random().toString(36).slice(2,10); ls.set("ycs-cihaz",cih); }
+const sayilir=()=>Oturum.loggedIn()&&!Oturum.isAdmin(), YK=()=>"ycs-kul-"+Oturum.kim().id; Oturum.kulYol=(id,ay)=>"data/kullanim/"+id+"-"+ay+".json";
+["pointerdown","keydown","touchstart","scroll","input"].forEach(e=>window.addEventListener(e,()=>{dok=Date.now();},{passive:true,capture:true}));
+function say(){ const z=Date.now(), g=Math.min(z-tik,3e4); tik=z; if(!sayilir()||document.hidden||z-dok>3e5) return; const o=jl(YK())||{g:{}}, d=gunu(z), a=uyg()||"ana"; const b=o.g[d]=o.g[d]||{}; b[a]=Math.round((b[a]||0)+g/1000); o.t=z; o.a=a; for(const x in o.g) if(x<gunu(z-62*864e5)) delete o.g[x]; ls.set(YK(),JSON.stringify(o)); yeni=true; if(z-gon>18e4) yolla(); }
+async function yolla(){ if(mes||!yeni||!sayilir()) return; mes=true; gon=Date.now(); yeni=false; try{ if(!await SenkronDK.hazirMi()) throw 0; const o=jl(YK()), ay=gunu(Date.now()).slice(0,7), yol=Oturum.kulYol(Oturum.kim().id,ay), g={}; for(const x in o.g) if(x.startsWith(ay)) g[x]=o.g[x]; const ben={g,t:o.t,a:o.a,m:/Mobi|Android|iPhone/i.test(navigator.userAgent)?1:0};
+    for(let i=0;i<4;i++){ const r=await SenkronDK.oku(yol), b=r.data&&r.data.c?r.data:{c:{}}; b.c[cih]=ben; if(!(await SenkronDK.yaz(yol,b,r.sha,"kullanim")).conflict) break; } }catch(e){ yeni=true; } mes=false; }
+setInterval(say,15000); setTimeout(()=>{ dok=Date.now(); say(); yolla(); },6000); document.addEventListener("visibilitychange",()=>{ if(document.hidden){ const z=Date.now(); if(z-gon>45000) yolla(); } else { tik=dok=Date.now(); } });
 })();
