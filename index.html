@@ -270,6 +270,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <a class="app tool a8" href="video-ekleme/" aria-label="Video Ekleme" title="Video Ekleme — YouTube linkini ürün açıklamasına eklenecek koda çevirir." data-search="Video Ekleme YouTube link ürün açıklaması Entegra iframe div kod"><span class="chip"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg></span><span class="applabel"><strong>Video Ekleme</strong></span></a>
 <a class="app tool a10" href="mesaj/" aria-label="Mesajlar" title="Mesajlar — Ekip içi mesajlaşma ve dosya gönderme." data-search="Mesajlar mesaj sohbet dosya gönder haberleşme whatsapp"><span class="chip"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 20l1.6-4.4A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><span class="applabel"><strong>Mesajlar</strong></span></a>
 <a class="app tool a9" id="ayarKart" href="ayarlar/" hidden aria-label="Ayarlar" title="Ayarlar — Personel kullanıcıları, kim ne girdi ve uygulama ayarları." data-search="Ayarlar personel kullanıcı şifre kim ne girdi kayıt komisyon"><span class="chip"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.88H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 2.88-1.2V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.88H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></span><span class="applabel"><strong>Ayarlar</strong></span></a></div>
+        <div style="text-align:center;margin:18px 0 0"><button type="button" id="nasil" style="background:#ffffff26;color:#fff;border:1px solid #ffffff4d;border-radius:10px;padding:10px 16px;font:700 14px YCSMenu,Arial,sans-serif;cursor:pointer">Nasıl kullanılır?</button></div>
         <div id="benBox" hidden style="text-align:center;margin:18px 0;font-size:14px;color:#fff"><button type="button" id="sifrem" style="background:#ffffff26;color:#fff;border:1px solid #ffffff4d;border-radius:10px;padding:10px 16px;font:700 14px YCSMenu,Arial,sans-serif;cursor:pointer">Şifremi değiştir</button><p style="margin:10px 0 0;text-shadow:0 1px 4px #0008">Panelde geçirdiğin süre ve yaptığın işlemler yöneticiye görünür.</p></div>
       </div>
       <p id="appSearchEmpty" hidden role="status">Bu aramayla eşleşen uygulama yok.</p>
@@ -289,6 +290,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <script src="ortak.js?v=20270108"></script>
 <script src="bildirim.js?v=20270108"></script>
+<script src="rehber.js?v=20270108"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -297,7 +299,7 @@ let pending=null, timer=null;
 function showMenu(){
   $("loginBox").hidden=true; $("menu").hidden=false;
   const a=Oturum.isAdmin();
-  $("who").textContent=Oturum.kim().ad; Oturum.kisiCek(); Bildirim.kur($("out").parentElement,$("out"));
+  $("who").textContent=Oturum.kim().ad; Oturum.kisiCek(); Bildirim.kur($("out").parentElement,$("out")); if(!q.get("git")&&!q.get("admin")) Rehber.bak();
   const ay=$("ayarKart"); if(ay){ if(a) ay.hidden=false; else ay.remove(); }
   Oturum.denetle().then(ok=>{ if(!ok) location.reload(); });
   document.querySelectorAll(".tag").forEach(t=>t.hidden=a); kartlar(); window.addEventListener("ycs-yetki",kartlar);
@@ -329,6 +331,7 @@ $("lf").addEventListener("submit",async e=>{
   if(r.ok){ $("lp").value=""; showMenu(); } else afterFail(r,btn,err);
 });
 $("sifrem").addEventListener("click",()=>Sifre.pencere(false));
+$("nasil").addEventListener("click",()=>Rehber.ac());
 $("out").addEventListener("click",()=>{ Oturum.logout(); location.href=location.pathname; });
 
 function openAdmin(name){
