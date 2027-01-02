@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>WhatsApp Merkezi · YCS Panel</title>
+<title>Müşteri İletişim · YCS Panel</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* WhatsApp Merkezi v2.0 — YCS Panel renkleri */
+/* Müşteri İletişim v2.1 — YCS Panel renkleri */
 :root{--bg:#f3f1f4;--fg:#231c26;--muted:#6f6573;--card:#fff;--line:#e2dde4;--accent:#99224c;--accent-ink:#fff;--soft:#f6e6ee;--admin:#3d3550;--admin-soft:#ebe8f2;--wa:#128c4a;--wa-soft:#e3f5ea;--warn:#a65b00;--warn-soft:#fff3e0;--f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17131a;--fg:#f2edf3;--muted:#a99fae;--card:#221c26;--line:#382f3d;--accent:#e0679b;--accent-ink:#1a1016;--soft:#3a2230;--admin:#c9c1e0;--admin-soft:#2c2738;--wa:#3fcf7f;--wa-soft:#163223;--warn:#f0b35a;--warn-soft:#3a2a12;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -82,7 +82,7 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
 <header class="bar"><div class="wrap">
   <div class="top">
     <a class="back" id="geri" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>YCS Panel</a>
-    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>WhatsApp Merkezi <span class="ver">v2.0</span></h1>
+    <h1><span class="dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3 2 1-.4 1.6c-3.8.5-8.6-3.7-8.6-8l1.6-.4 1 2Z"/></svg></span>Müşteri İletişim <span class="ver">v2.1</span></h1>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="siparis" aria-selected="true">Yeni sipariş <span class="n" id="n-siparis">–</span></button>
@@ -90,7 +90,6 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
     <button class="tab" role="tab" data-t="yorum" aria-selected="false">Yorum iste <span class="n" id="n-yorum">–</span></button>
     <button class="tab" role="tab" data-t="odeme" aria-selected="false">Yarım kalan ödeme <span class="n" id="n-odeme">–</span></button>
     <button class="tab" role="tab" data-t="sepet" aria-selected="false">Sepet hatırlatma <span class="n" id="n-sepet">–</span></button>
-    <button class="tab" role="tab" data-t="yorumlar" aria-selected="false">Pazaryeri yorumları <span class="n" id="n-yorumlar">–</span></button>
     <button class="tab" role="tab" data-t="ayarlar" aria-selected="false">Ayarlar</button>
   </nav>
 </div></header>
@@ -121,18 +120,17 @@ code{background:var(--soft);color:var(--accent);padding:1px 5px;border-radius:6p
     <div id="liste" style="display:grid;gap:12px"></div>
 
     <section id="ayarPanel" hidden style="display:grid;gap:12px"></section>
-    <section id="yorumPanel" hidden style="display:grid;gap:12px"></section>
   </main>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="../ortak.js?v=20270107"></script>
+<script src="../ortak.js?v=20270108"></script>
 <script>
 (function(){
 "use strict";
-/* Pazaryerinden gelen yorum paketi (giriş sayfasına yönlense bile kaybolmasın) */
-if(location.hash.indexOf("#aktar=")===0){ try{ sessionStorage.setItem("ycs-gelen",decodeURIComponent(location.hash.slice(7))); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+/* Yorumlar ayrı uygulama oldu. Yer imindeki eski "YCS Yorum Getir" buraya gönderirse oraya aktar. */
+if(location.hash.indexOf("#aktar=")===0){ location.replace("../yorumlar/"+location.hash); return; }
 /* ---- Yetki: YCS Panel admin girişi ---- */
 if(!window.Oturum||!Oturum.loggedIn()||!Oturum.uygYetki("whatsapp")){ location.replace((window.Oturum?Oturum.ROOT:"../")+"?admin=whatsapp"); return; }
 
@@ -197,7 +195,7 @@ function kuponSorunu(){ const m=AYAR.sablonlar.sepet||"";
 /* Ürün linki: önce üye sepetlerinden, yoksa urunler.txt listesinden; bulunamazsa sepet sayfası */
 const SITE="www.yapayciceksitesi.com", URUN_YOL=new Map();
 const urunKod=s=>kucuk(s).replace(/[çğıöşüâîû]/g,c=>({"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"}[c])).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-fetch("urunler.txt").then(r=>r.ok?r.text():"").then(t=>{ for(const l of t.split("\n")){ const [k,y]=l.trim().split(" "); if(k) URUN_YOL.set(y?k:k.replace(/-\d+$/,""),"yapay-cicek-sitesi-"+(y||k)); } if(AYAR&&aktif!=="ayarlar"&&aktif!=="yorumlar") ciz(); }).catch(()=>{});
+fetch("urunler.txt").then(r=>r.ok?r.text():"").then(t=>{ for(const l of t.split("\n")){ const [k,y]=l.trim().split(" "); if(k) URUN_YOL.set(y?k:k.replace(/-\d+$/,""),"yapay-cicek-sitesi-"+(y||k)); } if(AYAR&&aktif!=="ayarlar") ciz(); }).catch(()=>{});
 function alisverisLink(l){ if(l.length!==1) return SITE+"/sepet"; const k=urunKod(l[0].ad);
   for(const m of SEPET) for(const u of m.urunler) if(u.link&&urunKod(u.ad)===k) return u.link;
   return URUN_YOL.has(k)?"https://"+SITE+"/"+URUN_YOL.get(k):SITE+"/sepet"; }
@@ -286,12 +284,11 @@ function ikonWa(){ return `<svg width="18" height="18" viewBox="0 0 24 24" fill=
 
 function ciz(){
   const goster=$("gonderilenleriGoster").checked;
-  const ozel=aktif==="ayarlar"||aktif==="yorumlar";
-  $("ayarPanel").hidden=aktif!=="ayarlar"; $("yorumPanel").hidden=aktif!=="yorumlar"; $("liste").hidden=ozel; $("araclar").hidden=ozel;
+  const ozel=aktif==="ayarlar";
+  $("ayarPanel").hidden=aktif!=="ayarlar"; $("liste").hidden=ozel; $("araclar").hidden=ozel;
   $("izinKutusu").hidden=aktif!=="sepet";
   const u=$("uyari"); u.innerHTML="";
   if(aktif==="ayarlar"){ ayarlarCiz(); return; }
-  if(aktif==="yorumlar"){ yorumlarCiz(); return; }
   if(!AYAR){ $("liste").innerHTML=`<div class="empty"><span class="spin"></span> Yükleniyor…</div>`; return; }
   sayaclar();
   const eksik=!(AYAR.kargoDurumlari||[]).length||!(AYAR.teslimDurumlari||[]).length;
@@ -423,99 +420,6 @@ function ayarlarCiz(){
   $("aCikis").addEventListener("click",()=>{ cikis(); toast("Şifre bu cihazdan silindi."); });
 }
 
-/* ---- pazaryeri yorumları ---- */
-let YV=null, YD={}, YK={}, yFiltre="bekliyor", yAra="", yYukleniyor=false;
-let yGelen="";
-let YG_KOD="";
-fetch("../site/yorum-getir.min.js?v="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{ YG_KOD=String(t||"").trim(); if(aktif==="yorumlar"&&YV) yorumlarCiz(); }).catch(()=>{});
-const PY_AD={trendyol:"Trendyol",hepsiburada:"Hepsiburada",n11:"n11",pazarama:"Pazarama"};
-function sonGuncelleme(){ const k=(YV&&YV.kaynaklar)||{}; return Object.keys(PY_AD).map(x=>PY_AD[x]+": "+(k[x]&&k[x].guncelleme?new Date(k[x].guncelleme).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})+" "+new Date(k[x].guncelleme).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"henüz yok")).join(" · "); }
-async function gelenAktar(){
-  const t=ss.get("ycs-gelen"); if(!t) return; ss.del("ycs-gelen");
-  let j; try{ j=JSON.parse(t); }catch(e){ toast("Gelen yorum paketi okunamadı."); return; }
-  yFiltre="bekliyor"; yGelen=`<span class="spin"></span> ${esc(PY_AD[j.kaynak]||j.kaynak)} yorumları sunucuya aktarılıyor…`; sekme("yorumlar");
-  try{ const r=await api("/yorum-ekle",{method:"POST",body:{kaynak:j.kaynak,y:j.y,urunler:j.urunler||{}}});
-    yGelen=`<b>${esc(PY_AD[j.kaynak]||j.kaynak)}:</b> ${j.y.filter(r=>r[3]||(r[5]||[]).length).length} yorum okundu, <b>${r.yeni} yeni yorum</b> onayınıza düştü.`+(r.yeniPuan?` Ayrıca ${r.yeniPuan} yazısız puan onayınıza düştü.`:"")+(r.eslesmeyen?` ${r.eslesmeyen} ürünün barkodu sitede bulunamadı; bu ürünlerin yorumları onaylansa da sitede görünmez.`:"");
-    YV=null; yorumYukle(); }
-  catch(e){ ss.set("ycs-gelen",t); yGelen="Aktarılamadı: "+esc(e.message)+" — sayfayı yenileyip tekrar deneyin."; yorumlarCiz(); }
-}
-const AKTAR_ANAHTAR=/^ycs-ty-\d+$/;
-function bekleyenAktarim(){ try{ const ks=Object.keys(localStorage).filter(k=>AKTAR_ANAHTAR.test(k)).sort((a,b)=>Number(a.split("-")[2])-Number(b.split("-")[2])); if(!ks.length) return null; const j=JSON.parse(ks.map(k=>localStorage.getItem(k)).join("")); return {ks,j}; }catch(e){ return null; } }
-async function yorumYukle(){
-  if(yYukleniyor) return; yYukleniyor=true;
-  try{ const r=await api("/yorumlar"); YV=r.veri||{kaynaklar:{}}; YD=r.durum||{}; YK=r.kaynaklar||{}; }
-  catch(e){ toast("Yorumlar alınamadı: "+e.message); }
-  finally{ yYukleniyor=false; yorumSayac(); if(aktif==="yorumlar") yorumlarCiz(); }
-}
-function tumYorumlar(){
-  const out=[]; if(!YV) return out;
-  for(const [kaynak,k] of Object.entries(YV.kaynaklar||{})){ const on=(YK[kaynak]||{}).resim||"";
-    for(const r of (k.y||[])) out.push({anahtar:kaynak+":"+r[0], kaynak, kaynakAd:(YK[kaynak]||{}).ad||kaynak, model:r[1], urun:(k.urunler||{})[r[1]]||r[1], puan:r[2], metin:r[3], tarih:r[4], resimler:(r[5]||[]).map(u=>(/^https?:/.test(u)?u:on+u).replace(/(images\.hepsiburada\.net\/usercontents\/)s\/(\d+)\/[^/]+\//,"$1usercontentimages_$2/")), durum:YD[kaynak+":"+r[0]]||"bekliyor", ad:r[6]||"", sadecePuan:!String(r[3]||"").trim()&&!(r[5]||[]).length}); }
-  return out.sort((a,b)=>String(b.tarih).localeCompare(String(a.tarih)));
-}
-function yorumSayac(){ const n=tumYorumlar().filter(y=>y.durum==="bekliyor").length; const el=$("n-yorumlar"); if(el) el.textContent=YV?n:"–"; }
-function yildiz(p){ return "★★★★★".slice(0,p)+"☆☆☆☆☆".slice(0,5-p); }
-function yorumlarCiz(){
-  const P=$("yorumPanel");
-  if(!YV){ P.innerHTML=`<div class="empty"><span class="spin"></span> Yorumlar yükleniyor…</div>`; yorumYukle(); return; }
-  const tum=tumYorumlar(), puanli=tum.filter(y=>y.sadecePuan&&y.puan>0), hepsi=tum, say=d=>hepsi.filter(y=>y.durum===d).length;
-  const ak=bekleyenAktarim();
-  const q=kucuk(yAra);
-  const liste=hepsi.filter(y=>y.durum===yFiltre&&(!q||kucuk(y.urun+" "+y.model+" "+y.metin).includes(q)));
-  const gosterilen=liste.slice(0,150);
-  P.innerHTML=`
-  ${yGelen?`<div class="note info" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1">${yGelen}</span><button class="btn link" id="yGelenKapat">Tamam</button></div>`:""}
-  <details class="note"${hepsi.some(y=>y.kaynak!=="trendyol")||ls.get("ycs-yg-kuruldu")?"":" open"}>
-    <summary style="cursor:pointer"><b>Yeni yorumları getir</b> — son güncelleme: ${esc(sonGuncelleme())}</summary>
-    <div style="margin-top:10px;display:grid;gap:8px">
-      <div><a class="btn main" id="yGetirLink" href="#" draggable="true">⭐ YCS Yorum Getir</a></div>
-      <ol style="margin:0;padding-left:20px;display:grid;gap:4px">
-        <li>Yukarıdaki düğmeyi fareyle tutup tarayıcının <b>yer imleri çubuğuna</b> sürükleyin (bir kez yapılır). Çubuk görünmüyorsa <b>Ctrl+Shift+B</b>.</li>
-        <li><b>trendyol.com</b>, <b>hepsiburada.com</b>, <b>n11.com</b> ya da <b>pazarama.com</b>'da herhangi bir sayfa açıkken yer imindeki <b>YCS Yorum Getir</b>'e tıklayın. Giriş yapmanız gerekmez.</li>
-        <li>Sağ altta çıkan kutuda tarama bitince <b>Panele gönder</b>'e basın. Yeni yorumlar burada <b>Bekleyen</b> listesine düşer; daha önce gelenler tekrar eklenmez.</li>
-      </ol>
-      <span class="meta">Sadece mağazanıza ait, yazılı ya da fotoğraflı yorumlar alınır. Pazaryerleri sunuculardan gelen istekleri engellediği için bu iş gece kendiliğinden çalışamıyor; haftada bir, her pazaryerinde bir tık yeterli.</span>
-    </div>
-  </details>
-  ${ak?`<div class="note info" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span><b>${ak.j.y.length}</b> ${esc((YK[ak.j.kaynak]||{}).ad||ak.j.kaynak)} yorumu bu tarayıcıda aktarılmayı bekliyor.</span><button class="btn main" id="yAktar">Sunucuya aktar</button></div>`:""}
-  ${puanli.length?`<p class="note info">${puanli.length} değerlendirmede sadece yıldız verilmiş, yazı yok. Bunları onaylarsanız sitede kart olarak görünmez; sadece <b>yıldız ortalamasına</b> ve <b>“Yorumlar (N)” sayısına</b> eklenir.</p>`:""}
-  <p class="note">Onayladığınız yorumlar sitedeki ürün sayfasında, T-Soft yorumlarıyla aynı listede ve aynı görünümde çıkar: gizlenmiş isim (ör. K*** Y***), puan, tarih ve “Kullanıcı ürünü satın aldı.” etiketi. Pazaryeri adı yazılmaz. Yönetmelik gereği yorumların olumlu-olumsuz ayrımı yapılmadan yayınlanması beklenir. Küfür, kişisel bilgi ya da ürünle ilgisiz içerik gizlenebilir.</p>
-  <div class="ysec">
-    <button class="btn${yFiltre==="bekliyor"?" on":""}" data-yf="bekliyor">Bekleyen (${say("bekliyor")})</button>
-    <button class="btn${yFiltre==="onay"?" on":""}" data-yf="onay">Yayında (${say("onay")})</button>
-    <button class="btn${yFiltre==="gizli"?" on":""}" data-yf="gizli">Gizli (${say("gizli")})</button>
-    <input type="text" id="yAra" placeholder="Ürün adı, model kodu ya da yorumda ara" value="${esc(yAra)}" style="flex:1;min-width:200px">
-  </div>
-  ${yFiltre==="bekliyor"&&liste.length?`<div class="act"><button class="btn main" id="yHepsi">Listedeki ${liste.length} yorumun hepsini onayla</button><span class="meta">Arama yaptıysanız sadece bulunanlar onaylanır.</span></div>`:""}
-  <div style="display:grid;gap:10px">${gosterilen.map(y=>`
-    <article class="card" data-y="${esc(y.anahtar)}">
-      <div class="row1"><span class="stars" aria-label="${y.puan} yıldız">${yildiz(y.puan)}</span><b>${esc(y.ad||"Müşteri")}</b><span class="chip src">${esc(y.kaynakAd)}</span><span class="meta">${esc(new Date(trZaman(y.tarih)||Date.now()).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}))}</span></div>
-      <div class="meta"><b style="color:var(--fg)">${esc(y.urun)}</b> · ${esc(y.model)}</div>
-      ${y.metin?`<div>${esc(y.metin)}</div>`:`<div class="meta">Sadece puan verilmiş, yorum yazılmamış. Onaylanırsa sitede kart olarak görünmez, ortalamaya ve sayıya eklenir.</div>`}
-      ${y.resimler.length?`<div class="ythumbs">${y.resimler.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Müşteri fotoğrafı" loading="lazy"></a>`).join("")}</div>`:""}
-      <div class="act">${y.durum!=="onay"?`<button class="btn wa" data-yd="onay">Yayınla</button>`:""}${y.durum!=="gizli"?`<button class="btn" data-yd="gizli">Gizle</button>`:""}${y.durum!=="bekliyor"?`<button class="btn link" data-yd="bekliyor">Beklemeye al</button>`:""}</div>
-    </article>`).join("")||`<div class="empty">${hepsi.length?"Bu listede yorum yok.":"Henüz yorum aktarılmadı."}</div>`}</div>
-  ${liste.length>gosterilen.length?`<p class="meta" style="text-align:center">İlk 150 yorum gösteriliyor. Listeyi daraltmak için arama kutusunu kullanın.</p>`:""}`;
-  const ara=$("yAra"); ara.addEventListener("input",()=>{ yAra=ara.value; clearTimeout(yorumlarCiz.t); yorumlarCiz.t=setTimeout(()=>{ yorumlarCiz(); const a=$("yAra"); a.focus(); a.setSelectionRange(a.value.length,a.value.length); },250); });
-  const hb=$("yHepsi"); if(hb) hb.addEventListener("click",()=>{ if(confirm(liste.length+" yorum sitede yayınlansın mı?")) yorumDurum(liste.map(y=>y.anahtar),"onay"); });
-  const ab=$("yAktar"); if(ab) ab.addEventListener("click",()=>yorumAktar(ab));
-  const gk=$("yGelenKapat"); if(gk) gk.addEventListener("click",()=>{ yGelen=""; yorumlarCiz(); });
-  const gl=$("yGetirLink"); if(gl){ if(YG_KOD) gl.href="javascript:"+encodeURIComponent(YG_KOD); gl.addEventListener("dragstart",()=>ls.set("ycs-yg-kuruldu","1")); gl.addEventListener("click",e=>{ e.preventDefault(); toast(YG_KOD?"Bu düğmeye burada tıklamayın; yer imleri çubuğuna sürükleyin.":"Düğme hazırlanıyor, birkaç saniye sonra tekrar deneyin."); }); }
-}
-async function yorumDurum(anahtarlar,durum){
-  try{ await api("/yorum-durum",{method:"POST",body:{anahtarlar,durum}}); for(const a of anahtarlar){ if(durum==="bekliyor") delete YD[a]; else YD[a]=durum; } yorumSayac(); yorumlarCiz(); toast(anahtarlar.length>1?anahtarlar.length+" yorum güncellendi.":({onay:"Yorum yayına alındı.",gizli:"Yorum gizlendi.",bekliyor:"Yorum beklemeye alındı."}[durum])); }
-  catch(e){ toast("Kaydedilemedi: "+e.message); }
-}
-async function yorumAktar(b){
-  const ak=bekleyenAktarim(); if(!ak) return; b.disabled=true; b.textContent="Aktarılıyor…";
-  try{ const r=await api("/yorum-ekle",{method:"POST",body:ak.j}); ak.ks.forEach(k=>ls.del(k)); toast(r.toplam+" yorum sunucuda ("+r.yeni+" yeni)."); YV=null; yorumYukle(); }
-  catch(e){ b.disabled=false; b.textContent="Sunucuya aktar"; toast("Aktarılamadı: "+e.message); }
-}
-$("yorumPanel").addEventListener("click",e=>{
-  const f=e.target.closest("[data-yf]"); if(f){ yFiltre=f.dataset.yf; yorumlarCiz(); return; }
-  const d=e.target.closest("[data-yd]"); if(d){ const k=d.closest("[data-y]"); if(k) yorumDurum([k.dataset.y],d.dataset.yd); }
-});
-
 /* ---- sekmeler, giriş ---- */
 function sekme(t){ aktif=t; document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t))); ciz(); }
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest(".tab"); if(b) sekme(b.dataset.t); });
@@ -524,7 +428,7 @@ $("sadeceIzinli").addEventListener("change",ciz);
 $("yenile").addEventListener("click",yukle);
 
 function cikis(){ sifre=""; ls.del("ycs-wa-sifre"); ss.del("ycs-wa-sifre"); $("ana").hidden=true; $("tabs").hidden=true; $("giris").hidden=false; }
-function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; if(location.hash==="#ayarlar") sekme("ayarlar"); else ciz(); yukle(); yorumYukle(); gelenAktar(); }
+function basla(){ $("giris").hidden=true; $("ana").hidden=false; $("tabs").hidden=false; if(location.hash==="#ayarlar") sekme("ayarlar"); else ciz(); yukle(); }
 $("gf").addEventListener("submit",async e=>{
   e.preventDefault(); const b=$("gb"); b.disabled=true; $("ge").textContent="";
   sifre=$("gs").value;

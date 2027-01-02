@@ -283,7 +283,7 @@ window.Sifre={
       try{ if(E.e&&!await Oturum.sifreDogru(E.e.value)) throw Error("Şu anki şifren yanlış."); await this.degis(p); f.innerHTML=`<h3>✓ Şifren kaydedildi</h3><p>Bundan sonra kullanıcı adın ve bu şifreyle girersin. Başka cihazda 1-2 dakika sonra geçerli olur.</p><button type="button" data-kapat>Tamam</button>`; }
       catch(x){ h.textContent=x.message||String(x); bt.disabled=false; bt.textContent="Kaydet"; } }); } };
 /* Uygulama izinleri */
-const VARS=["toplama","toplama-otomatik","video-ekleme"], HEP=VARS.concat("whatsapp"), YOL=new URL(Oturum.ROOT).pathname, uyg=()=>location.pathname.slice(YOL.length).split("/")[0];
+const VARS=["toplama","toplama-otomatik","video-ekleme"], HEP=VARS.concat("whatsapp","yorumlar"), YOL=new URL(Oturum.ROOT).pathname, uyg=()=>location.pathname.slice(YOL.length).split("/")[0];
 Oturum.uygYetki=a=>{ if(a==="mesaj") return Oturum.kim().id!=="ortak"&&Oturum.yetki("mesaj"); if(Oturum.isAdmin()||!HEP.includes(a)) return true; const y=Oturum.yetkiler()[Oturum.kim().id]; return ((y&&y.app)||VARS).includes(a); };
 function kapi(){ if(!Oturum.loggedIn()) return; if(!Oturum.uygYetki(uyg())){ location.replace(Oturum.ROOT); return; } const k=Oturum.kim(), y=Oturum.yetkiler()[k.id]; if(y&&y.gecici&&!Oturum.isAdmin()&&document.body) Sifre.pencere(true); }
 window.addEventListener("ycs-yetki",kapi); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",kapi); else kapi(); if(!Oturum.uygYetki(uyg())&&Oturum.loggedIn()) kapi();
