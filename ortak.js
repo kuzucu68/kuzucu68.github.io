@@ -177,6 +177,12 @@ window.SenkronDK={
     const body={message:msg||("güncelle "+path),branch:BR,content:utf8b64(JSON.stringify(await sealD(obj)))}; if(sha) body.sha=sha;
     const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(body)},t); badD(r); if(r.status===409||r.status===422) return {conflict:true};
     if(!r.ok) throw new Error("Kaydedilemedi ("+r.status+")"); return {sha:(await r.json()).content.sha}; },
+  /* değişmediyse null döner; değişmeyen cevap GitHub istek sınırından düşmez */
+  async okuYeni(path,hep){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı"); const E=this._e=this._e||{}, h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+t}; if(E[path]&&!hep) h["If-None-Match"]=E[path]; const r=await fetch(API+"/contents/"+path+"?ref="+BR,{cache:"no-store",headers:h}); if(r.status===304) return null; if(r.status===404) return {data:null,sha:null}; badD(r); if(!r.ok) throw new Error("Okunamadı ("+r.status+")"); const f=await r.json(), d={data:await openD(JSON.parse(b64utf8(f.content))),sha:f.sha}; const e=r.headers.get("ETag"); if(e) E[path]=e; return d; },
+  /* dosyalar da aynı anahtarla şifreli durur: ilk 12 bayt iv, gerisi şifreli içerik */
+  async dosyaYaz(id,u){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı"); const iv=crypto.getRandomValues(new Uint8Array(12)), c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await dk(),u)), a=new Uint8Array(12+c.length); a.set(iv); a.set(c,12); for(let i=0;i<5;i++){ const r=await gh("/contents/data/dosya/"+id+".bin",{method:"PUT",body:JSON.stringify({message:"dosya",branch:BR,content:b64e(a)})},t); badD(r); if(r.ok) return; if(r.status!==409) throw new Error("Dosya gönderilemedi ("+r.status+")"); await new Promise(z=>setTimeout(z,600)); } throw new Error("Dosya gönderilemedi, tekrar dene"); },
+  async dosyaOku(id){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı"); const r=await fetch(API+"/contents/data/dosya/"+id+".bin?ref="+BR,{cache:"no-store",headers:{"Accept":"application/vnd.github.raw+json","Authorization":"Bearer "+t}}); badD(r); if(!r.ok) throw new Error("Dosya bulunamadı"); const a=new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},await dk(),a.slice(12)); },
+  async dosyaSil(id){ const t=await tokenDK(), p="/contents/data/dosya/"+id+".bin", r=await gh(p+"?ref="+BR,{headers:{}},t); if(!r.ok) return; await gh(p,{method:"DELETE",body:JSON.stringify({message:"dosya silindi",branch:BR,sha:(await r.json()).sha})},t); },
   /* canlı sitedeki veri.json'u en güncel halinden başlayarak değiştirir; kullanıcılar ve ürün listesi birbirini ezmez */
   async veriDegis(fn,msg){ const t=await tokenDK(); if(!t) throw new Error("kurulmadı");
     for(let i=0;i<4;i++){ const g=await gh("/contents/veri.json?ref=main",null,t); badD(g); if(!g.ok) throw new Error("Okunamadı ("+g.status+")");
@@ -278,7 +284,7 @@ window.Sifre={
       catch(x){ h.textContent=x.message||String(x); bt.disabled=false; bt.textContent="Kaydet"; } }); } };
 /* Uygulama izinleri */
 const VARS=["toplama","toplama-otomatik","video-ekleme"], HEP=VARS.concat("whatsapp"), YOL=new URL(Oturum.ROOT).pathname, uyg=()=>location.pathname.slice(YOL.length).split("/")[0];
-Oturum.uygYetki=a=>{ if(Oturum.isAdmin()||!HEP.includes(a)) return true; const y=Oturum.yetkiler()[Oturum.kim().id]; return ((y&&y.app)||VARS).includes(a); };
+Oturum.uygYetki=a=>{ if(a==="mesaj") return Oturum.kim().id!=="ortak"&&Oturum.yetki("mesaj"); if(Oturum.isAdmin()||!HEP.includes(a)) return true; const y=Oturum.yetkiler()[Oturum.kim().id]; return ((y&&y.app)||VARS).includes(a); };
 function kapi(){ if(!Oturum.loggedIn()) return; if(!Oturum.uygYetki(uyg())){ location.replace(Oturum.ROOT); return; } const k=Oturum.kim(), y=Oturum.yetkiler()[k.id]; if(y&&y.gecici&&!Oturum.isAdmin()&&document.body) Sifre.pencere(true); }
 window.addEventListener("ycs-yetki",kapi); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",kapi); else kapi(); if(!Oturum.uygYetki(uyg())&&Oturum.loggedIn()) kapi();
 /* Kullanım süresi: sayfa ekranda ve son 5 dakikada dokunulmuşsa sayılır. Her kişinin dosyası ayrıdır, 3 dakikada bir gönderilir. */
