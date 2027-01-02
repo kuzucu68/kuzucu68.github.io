@@ -290,7 +290,7 @@ window.addEventListener("ycs-yetki",kapi); if(document.readyState==="loading") d
 /* Kullanım süresi: sayfa ekranda ve son 5 dakikada dokunulmuşsa sayılır. Her kişinin dosyası ayrıdır, 3 dakikada bir gönderilir. */
 const gunu=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}); let dok=Date.now(), tik=Date.now(), gon=0, yeni=false, sha=null, shaY="", mes=false;
 let cih=ls.get("ycs-cihaz"); if(!cih){ cih=Math.random().toString(36).slice(2,10); ls.set("ycs-cihaz",cih); }
-const sayilir=()=>Oturum.loggedIn()&&!Oturum.isAdmin(), YK=()=>"ycs-kul-"+Oturum.kim().id; Oturum.kulYol=(id,ay)=>"data/kullanim/"+id+"-"+ay+".json";
+const sayilir=()=>window.top===window&&Oturum.loggedIn()&&!Oturum.isAdmin(), YK=()=>"ycs-kul-"+Oturum.kim().id; Oturum.kulYol=(id,ay)=>"data/kullanim/"+id+"-"+ay+".json";
 ["pointerdown","keydown","touchstart","scroll","input"].forEach(e=>window.addEventListener(e,()=>{dok=Date.now();},{passive:true,capture:true}));
 function say(){ const z=Date.now(), g=Math.min(z-tik,3e4); tik=z; if(!sayilir()||document.hidden||z-dok>3e5) return; const o=jl(YK())||{g:{}}, d=gunu(z), a=uyg()||"ana"; const b=o.g[d]=o.g[d]||{}; b[a]=Math.round((b[a]||0)+g/1000); o.t=z; o.a=a; for(const x in o.g) if(x<gunu(z-62*864e5)) delete o.g[x]; ls.set(YK(),JSON.stringify(o)); yeni=true; if(z-gon>18e4) yolla(); }
 async function yolla(){ if(mes||!yeni||!sayilir()) return; mes=true; gon=Date.now(); yeni=false; try{ if(!await SenkronDK.hazirMi()) throw 0; const o=jl(YK()), ay=gunu(Date.now()).slice(0,7), yol=Oturum.kulYol(Oturum.kim().id,ay), g={}; for(const x in o.g) if(x.startsWith(ay)) g[x]=o.g[x]; const ben={g,t:o.t,a:o.a,m:/Mobi|Android|iPhone/i.test(navigator.userAgent)?1:0};
