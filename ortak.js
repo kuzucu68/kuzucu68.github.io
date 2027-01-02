@@ -297,3 +297,12 @@ async function yolla(){ if(mes||!yeni||!sayilir()) return; mes=true; gon=Date.no
     for(let i=0;i<4;i++){ const r=await SenkronDK.oku(yol), b=r.data&&r.data.c?r.data:{c:{}}; b.c[cih]=ben; if(!(await SenkronDK.yaz(yol,b,r.sha,"kullanim")).conflict) break; } }catch(e){ yeni=true; } mes=false; }
 setInterval(say,15000); setTimeout(()=>{ dok=Date.now(); say(); yolla(); },6000); document.addEventListener("visibilitychange",()=>{ if(document.hidden){ const z=Date.now(); if(z-gon>45000) yolla(); } else { tik=dok=Date.now(); } });
 })();
+
+/* Raf yürüyüş sırası. Aynı sokaktaki karşılıklı raflar birlikte toplanır: 2 A1, 3 A1, 2 B1, 3 B1…
+   Ortada geçiş (H ile I arası) var: bir sokak baştan sona, sonraki önce geçişten sonrası, ardından geçişten başa doğru. */
+window.Raf=(()=>{ const ALF="ABCÇDEFGĞHIJKLMNOÖPQRSŞTUÜVWXYZ"; let im="", so=[], ge=0;
+  const kur=()=>{ const a=String(Ayar.al("toplama-otomatik","sokak","1 | 2-3 | 4-5 | 6")), g=String(Ayar.al("toplama-otomatik","gecis","H")); if(im===a+"#"+g) return; im=a+"#"+g; so=a.split("|").map(x=>(x.match(/\d+/g)||[]).map(Number)).filter(x=>x.length); ge=ALF.indexOf(g.trim().toLocaleUpperCase("tr-TR").replace("İ","I")[0]); };
+  return { /* k: [raf no, harf, kat] */
+    sira(k){ kur(); if(k[0]>=9999) return [k[0],0,0,0,0]; let i=so.findIndex(x=>x.includes(k[0])); const ters=i%2===1; if(i<0) i=100+k[0]; const h=String(k[1]||"~").replace("İ","I")[0], p=ALF.indexOf(h); if(p<0) return [i,9,0,k[0],k[2]]; const arka=ge>=0&&p>ge; return ters&&ge>=0?[i,arka?0:1,arka?p:-p,k[0],k[2]]:[i,arka?1:0,p,k[0],k[2]]; },
+    sirala(a,b){ const x=this.sira(a), y=this.sira(b); for(let i=0;i<5;i++) if(x[i]!==y[i]) return x[i]-y[i]; return String(a[1]).localeCompare(String(b[1]),"tr"); },
+    ad(no){ kur(); const s=so.find(x=>x.includes(no)); return "Raf "+(s?s.join("-"):no); } }; })();

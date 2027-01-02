@@ -280,8 +280,8 @@ main{display:grid;gap:14px}
 
 </div>
 
-<script src="../ortak.js?v=20270106"></script>
-<script src="../buyut.js?v=20270106"></script>
+<script src="../ortak.js?v=20270107"></script>
+<script src="../buyut.js?v=20270107"></script>
 <script>
 const SITE="https://www.yapayciceksitesi.com/";
 const IMG="https://yapayciceksitesi.tsoftstatic.com/";
@@ -392,7 +392,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({src:$("src").value,
 function find(tok){ const t=tok.replace(/^["'(]+|["'),:]+$/g,""); if(!t) return null; if(/^\d{8,14}$/.test(t)&&byBc.has(t)) return byBc.get(t); return byCode.get(norm(t))||null; }
 function qtyOf(line){ const m=line.match(/(?:^|\s)(\d{1,3})\s*(?:adet|ad\.?|x|×)(?=\s|$)/i)||line.match(/(?:^|\s)(?:x|×)\s*(\d{1,3})(?=\s|$)/i)||line.match(/adet\s*[:=]?\s*(\d{1,3})/i); return m?Math.max(1,parseInt(m[1],10)):null; }
 function lk(l){ const m=(l||"").split("·")[0].trim().match(/^(\d+)\s*([A-ZÇĞİÖŞÜ]*)\s*(\d*)/i); if(!m) return [9999,"~",0]; return [parseInt(m[1],10),tr(m[2]||"~"),parseInt(m[3]||"0",10)]; }
-function cmp(a,b){const x=lk(a.loc),y=lk(b.loc);for(let i=0;i<3;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return a.name.localeCompare(b.name,"tr");}
+function cmp(a,b){ return Raf.sirala(lk(a.loc),lk(b.loc))||a.name.localeCompare(b.name,"tr"); }
 function build(){
   const totals=new Map(), unknown=[];
   for(const line of $("src").value.split(/\r?\n/)){
@@ -411,7 +411,7 @@ function render(items,unknown){
   let h=`<div class="tp-panel"><div class="tp-sum"><span><b>${items.length}</b> çeşit</span><span><b>${tot}</b> adet</span><span id="tpd"></span></div><div class="tp-prog"><div id="tpg"></div></div></div>`;
   let cur=null;
   items.forEach(it=>{
-    const raf=it.loc?"Raf "+lk(it.loc)[0]:"Yeri bilinmeyenler";
+    const raf=it.loc?(lk(it.loc)[0]===9999?it.loc:Raf.ad(lk(it.loc)[0])):"Yeri bilinmeyenler";
     if(raf!==cur){ if(cur!==null) h+=`</div>`; h+=`<div class="tp-raf"><h3>${esc(raf)}</h3>`; cur=raf; }
     const id=it.k, done=picked.has(id);
     h+=`<label class="tp-it${done?" done":""}" data-id="${esc(id)}" data-code="${esc(it.code)}"><input type="checkbox" ${done?"checked":""} aria-label="Toplandı">
